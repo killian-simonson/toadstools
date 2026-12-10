@@ -234,22 +234,22 @@ function setStemStatus(kind) {
   setStatusEl(els.stemStatus, kind, "ENTER TO SEARCH");
 }
 
-function clearCheckBackground() {
+function clearCheckResultStyle() {
   document.body.classList.remove("check-valid", "check-invalid");
   els.panelCheck.classList.remove("check-valid", "check-invalid");
 }
 
-function applyCheckBackground(valid) {
-  clearCheckBackground();
-  // Full-page wash including header (Check after Enter only).
+function applyCheckResultStyle(valid) {
+  clearCheckResultStyle();
+  // Input text/border colors only — page background stays flat.
   document.body.classList.add(valid ? "check-valid" : "check-invalid");
 }
 
 function setCheckStatus(kind) {
   setStatusEl(els.checkStatus, kind, "ENTER TO CHECK");
-  if (kind === "valid") applyCheckBackground(true);
-  else if (kind === "invalid") applyCheckBackground(false);
-  else clearCheckBackground();
+  if (kind === "valid") applyCheckResultStyle(true);
+  else if (kind === "invalid") applyCheckResultStyle(false);
+  else clearCheckResultStyle();
 }
 
 function clearCheckDefinition() {
@@ -401,6 +401,39 @@ function maybeFocusTabInput(input) {
 
 function bindMobileCaretOnFocus(input) {
   input.addEventListener("focus", () => placeCaretAtEndSoon(input));
+}
+
+/** Keep Check field from jumping when the mobile keyboard opens. */
+function bindCheckKeyboardStable() {
+  const input = els.checkInput;
+  if (!input) return;
+
+  const pinPageScroll = () => {
+    if (!isMobileLayout() || activeTab !== "check") return;
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
+
+  input.addEventListener("focus", () => {
+    placeCaretAtEndSoon(input);
+    pinPageScroll();
+    requestAnimationFrame(pinPageScroll);
+    setTimeout(pinPageScroll, 50);
+    setTimeout(pinPageScroll, 250);
+  });
+
+  const vv = window.visualViewport;
+  if (!vv) return;
+
+  const onViewportChange = () => {
+    if (!isMobileLayout() || activeTab !== "check") return;
+    if (document.activeElement !== input) return;
+    // iOS pans the layout viewport; pin scroll so absolute Check layout stays put.
+    pinPageScroll();
+  };
+  vv.addEventListener("resize", onViewportChange);
+  vv.addEventListener("scroll", onViewportChange);
 }
 
 function clearHookResults() {
@@ -662,7 +695,7 @@ function setTab(tab) {
   els.panelHooker.hidden = tab !== "hooker";
   els.panelCheck.hidden = tab !== "check";
 
-  if (tab !== "check") clearCheckBackground();
+  if (tab !== "check") clearCheckResultStyle();
 
   if (tab === "check") {
     maybeFocusTabInput(els.checkInput);
@@ -676,6 +709,7 @@ function setTab(tab) {
     maybeFocusTabInput(els.rackInput);
   } else {
     maybeFocusTabInput(els.stemInput);
+    updateHookCapNote();
     if (lastCheckedStem !== null && normalizeStem(els.stemInput.value) === lastCheckedStem) {
       showStemStatusForSubmitted(lastCheckedStem);
     } else {
@@ -693,6 +727,7 @@ async function boot() {
   bindMobileCaretOnFocus(els.rackInput);
   bindMobileCaretOnFocus(els.stemInput);
   bindMobileCaretOnFocus(els.checkInput);
+  bindCheckKeyboardStable();
   setResultsIdle(els.results, true);
   setResultsIdle(els.hookResults, true);
 

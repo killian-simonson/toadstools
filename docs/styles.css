@@ -28,22 +28,7 @@ html, body {
 body {
   color: var(--ink);
   font-family: var(--ui);
-  /* Flat cream by default — no green top radials on idle / other tabs. */
   background: var(--bg);
-  transition: background 220ms ease;
-}
-
-/* Check after Enter only: full-page wash including header. */
-body.check-valid {
-  background:
-    radial-gradient(1200px 560px at 50% 20%, #d5e4d3 0%, transparent 65%),
-    #e7efe4;
-}
-
-body.check-invalid {
-  background:
-    radial-gradient(1200px 560px at 50% 20%, #ead9d5 0%, transparent 65%),
-    #f3e8e4;
 }
 
 .app {
@@ -233,29 +218,28 @@ h1 {
   width: min(100%, 420px);
   text-align: center;
   letter-spacing: 0.14em;
-  background: color-mix(in srgb, #fffdf8 88%, var(--bg));
-  transition: background 220ms ease, border-color 220ms ease;
+  transition: color 160ms ease, border-color 160ms ease, outline-color 160ms ease;
 }
 
-/* Soften the Check field against the full-page VALID/INVALID wash. */
+/* VALID/INVALID: tint typed text + border/outline (no page wash). */
 body.check-valid .check-input {
-  background: color-mix(in srgb, #e7efe4 72%, #fffdf8);
-  border-color: color-mix(in srgb, var(--status-valid) 28%, var(--line));
+  color: var(--status-valid);
+  border-color: var(--status-valid);
 }
 
 body.check-invalid .check-input {
-  background: color-mix(in srgb, #f3e8e4 72%, #fffdf8);
-  border-color: color-mix(in srgb, var(--status-invalid) 28%, var(--line));
+  color: var(--status-invalid);
+  border-color: var(--status-invalid);
 }
 
 body.check-valid .check-input:focus {
-  outline-color: color-mix(in srgb, var(--status-valid) 45%, white);
-  border-color: color-mix(in srgb, var(--status-valid) 55%, var(--focus));
+  outline-color: color-mix(in srgb, var(--status-valid) 55%, white);
+  border-color: var(--status-valid);
 }
 
 body.check-invalid .check-input:focus {
-  outline-color: color-mix(in srgb, var(--status-invalid) 45%, white);
-  border-color: color-mix(in srgb, var(--status-invalid) 55%, var(--focus));
+  outline-color: color-mix(in srgb, var(--status-invalid) 55%, white);
+  border-color: var(--status-invalid);
 }
 
 .check-status {
@@ -804,8 +788,14 @@ details.group > summary::-webkit-details-marker {
     margin-bottom: 0;
   }
 
-  /* Sit ~halfway between stage top and the desktop 42% spot so the
-     soft keyboard doesn't shove the field as hard. */
+  /* Sit ~halfway between stage top and the desktop 42% spot. Stage
+     tracks the visual viewport height so the soft keyboard resizes
+     layout instead of scrolling the field away. */
+  .check-stage {
+    min-height: calc(100dvh - 7.5rem);
+    min-height: calc(100svh - 7.5rem);
+  }
+
   .check-core {
     top: 21%;
   }
