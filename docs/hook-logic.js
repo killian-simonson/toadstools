@@ -111,9 +111,17 @@ export function resolveDefinition(word, defs) {
  * @typedef {{ label: string, word: string, hookLen: number, frontLen?: number, backLen?: number }} HookRow
  */
 
+/** Cap Hook result length for short stems (1→≤4, 2→≤5); else ≤ WORD_MAX. */
+export function maxHookWordLength(stemLen) {
+  if (stemLen === 1) return 4;
+  if (stemLen === 2) return 5;
+  return WORD_MAX;
+}
+
 /**
  * Find front / back / front+back hooks for a stem against a word list.
- * Words longer than 15 are ignored by caller’s list; result words are ≤15 and longer than stem.
+ * Result words are longer than the stem and ≤15, except short stems:
+ * length-1 stems only return words ≤4; length-2 stems only ≤5.
  * @param {string} stem
  * @param {string[]} words
  */
@@ -131,11 +139,12 @@ export function findHooks(stem, words) {
   }
 
   const L = s.length;
+  const maxWord = maxHookWordLength(L);
 
   for (const word of words) {
     const w = String(word).toUpperCase();
     const n = w.length;
-    if (n <= L || n > WORD_MAX) continue;
+    if (n <= L || n > maxWord) continue;
 
     if (w.endsWith(s)) {
       const pre = w.slice(0, n - L);

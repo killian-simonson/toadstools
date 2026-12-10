@@ -4,12 +4,14 @@ import {
   normalizeStem,
   normalizeCheckWord,
   sanitizeDefinition,
+  formatDefinition,
   extractDefinitionXrefs,
   resolveDefinition,
   findHooks,
+  maxHookWordLength,
   compareFrontBack,
   compareFrontBackBoth,
-} from "../docs/hook-logic.js";
+} from "../public/hook-logic.js";
 
 assert.equal(normalizeStem("pi!"), "PI");
 assert.equal(normalizeStem("abcdefghijklmnopq"), "ABCDEFGHIJKLMN"); // max 14
@@ -33,19 +35,39 @@ assert.equal(
 
 assert.deepEqual(extractDefinitionXrefs("<pavlova=n> [n]"), ["PAVLOVA"]);
 assert.deepEqual(extractDefinitionXrefs("one that {runs=v} [n RUNNERS]"), ["RUNS"]);
+
+assert.equal(
+  formatDefinition("one that {provides=v} [n PROVIDERS]"),
+  "one that provides [n PROVIDERS]"
+);
+assert.equal(formatDefinition("<provider=n> [n]"), "provider [n]");
+assert.equal(
+  formatDefinition("an {advertisement=n} [n ADS]"),
+  "an advertisement [n ADS]"
+);
+assert.equal(
+  formatDefinition("to {supply=v} [v PROVIDED, PROVIDES, PROVIDING] : PROVIDER [n]"),
+  "to supply [v PROVIDED, PROVIDES, PROVIDING] : PROVIDER [n]"
+);
+
+assert.equal(
+  resolveDefinition("PROVIDER", {
+    PROVIDER: "one that {provides=v} [n PROVIDERS]",
+  }),
+  "one that provides [n PROVIDERS]"
+);
 assert.equal(
   resolveDefinition("PAVLOVAS", {
     PAVLOVAS: "<pavlova=n> [n]",
     PAVLOVA: "a meringue dessert [n PAVLOVAS]",
   }),
-  "a meringue dessert"
+  "pavlova [n]"
 );
 assert.equal(
-  resolveDefinition("RETAINS", {
-    RETAINS: "<retain=v> [v]",
-    RETAIN: "to keep possession of [v RETAINED, RETAINING, RETAINS] : RETAINER [n]",
+  resolveDefinition("PI", {
+    PI: "a Greek letter [n PIS] / to jumble or disorder [v PIED, PIEING, PIES, PIING]",
   }),
-  "to keep possession of"
+  "a Greek letter [n PIS] / to jumble or disorder [v PIED, PIEING, PIES, PIING]"
 );
 
 const words = [
@@ -73,6 +95,20 @@ assert.ok(back.some((r) => r.label === "E" && r.word === "PIE"));
 assert.ok(frontBack.some((r) => r.label === "S+N" && r.word === "SPIN"));
 assert.ok(frontBack.some((r) => r.label === "E+C" && r.word === "EPIC"));
 assert.ok(frontBack.some((r) => r.label === "A+AN" && r.word === "APIAN"));
+// Stem length 2: result words longer than 5 are dropped
+assert.ok(!frontBack.some((r) => r.word === "ASPIRE" || r.word === "UPPILE"));
+assert.equal(maxHookWordLength(1), 4);
+assert.equal(maxHookWordLength(2), 5);
+assert.equal(maxHookWordLength(3), 15);
+
+{
+  const short = findHooks("A", ["A", "AT", "ART", "ARTS", "ARTY", "ARTERIAL"]);
+  assert.ok(short.back.some((r) => r.word === "AT"));
+  assert.ok(short.back.some((r) => r.word === "ART"));
+  assert.ok(short.back.some((r) => r.word === "ARTS"));
+  assert.ok(!short.back.some((r) => r.word === "ARTERIAL"));
+  assert.ok(short.front.concat(short.back, short.frontBack).every((r) => r.word.length <= 4));
+}
 
 // Front sort: shorter hooks first
 const frontLens = front.map((r) => r.hookLen);
