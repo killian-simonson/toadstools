@@ -1,5 +1,7 @@
 :root {
   --bg: #f3efe6;
+  --bg-glow-green: color-mix(in srgb, #2f5d3a 14%, transparent);
+  --bg-glow-orange: color-mix(in srgb, #c4783a 12%, transparent);
   --ink: #1c2418;
   --muted: #5c6756;
   --faint: #8a9284;
@@ -14,6 +16,10 @@
   --mono: "SF Mono", "Menlo", "Consolas", ui-monospace, monospace;
   --sans: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --ui: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  /* Shared page atmosphere: cream base + soft corner glows (all tabs). */
+  --page-atmosphere:
+    radial-gradient(ellipse 85% 70% at 0% 0%, var(--bg-glow-green), transparent 58%),
+    radial-gradient(ellipse 80% 65% at 100% 100%, var(--bg-glow-orange), transparent 58%);
 }
 
 * {
@@ -25,10 +31,24 @@ html, body {
   min-height: 100%;
 }
 
+html {
+  background-color: var(--bg);
+}
+
 body {
   color: var(--ink);
   font-family: var(--ui);
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--page-atmosphere);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+/* Check VALID/INVALID: input text/border only — never wash the page. */
+body.check-valid,
+body.check-invalid {
+  background-color: var(--bg);
+  background-image: var(--page-atmosphere);
 }
 
 .app {
