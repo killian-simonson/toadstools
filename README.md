@@ -1,6 +1,6 @@
 # Toad'sTools
 
-Static web app for Scrabble-style study against a bundled **NWL2023** word list (Hooker / Bingor / Check).
+Static web app for Scrabble-style study against a bundled **NWL2023** word list (Check / Hooker / Bingor).
 
 No Node server is required to use the site. Open the files under `docs/` via any static host (or GitHub Pages).
 
@@ -34,9 +34,9 @@ Or: `npm run preview` from the repo root.
 
 ## Modes
 
+- **Check** — ≤15-letter NWL validity, collapsed lightly cleaned NWL definition, full-page green/red wash after Enter (default tab)  
 - **Hooker** — front / back / front+back hooks  
-- **Bingor** — 7-tile bingo finder (blanks; all distinct 8/9 board-letter placements)  
-- **Check** — ≤15-letter NWL validity, collapsed lightly cleaned NWL definition, full-page green/red wash after Enter (default tab)   
+- **Bingor** — 7-tile bingo finder (blanks; all distinct 8/9 board-letter placements)   
 
 Hooker and Bingor gray out empty result boxes until results appear.
 
