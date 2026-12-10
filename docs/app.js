@@ -237,14 +237,20 @@ function clearCheckDefinition() {
 }
 
 function showCheckDefinition(word) {
-  const cleaned = resolveDefinition(word, nwlDefs || {});
-  if (!cleaned) {
+  const gloss = resolveDefinition(word, nwlDefs || {});
+  if (!gloss) {
     clearCheckDefinition();
     return;
   }
-  els.checkDefText.textContent = cleaned;
+  els.checkDefText.textContent = gloss;
   els.checkDef.open = false;
   els.checkDef.hidden = false;
+}
+
+/** Focus a tab input unless mobile and the field already has content. */
+function maybeFocusTabInput(input) {
+  if (isMobileLayout() && String(input.value || "").length > 0) return;
+  input.focus();
 }
 
 function clearHookResults() {
@@ -500,7 +506,7 @@ function setTab(tab) {
   if (tab !== "check") clearCheckBackground();
 
   if (tab === "check") {
-    els.checkInput.focus();
+    maybeFocusTabInput(els.checkInput);
     if (lastCheckedWord !== null && normalizeCheckWord(els.checkInput.value) === lastCheckedWord) {
       showCheckStatusForSubmitted(lastCheckedWord);
     } else {
@@ -509,9 +515,9 @@ function setTab(tab) {
       clearCheckDefinition();
     }
   } else if (tab === "bingod") {
-    els.rackInput.focus();
+    maybeFocusTabInput(els.rackInput);
   } else {
-    els.stemInput.focus();
+    maybeFocusTabInput(els.stemInput);
     if (lastCheckedStem !== null && normalizeStem(els.stemInput.value) === lastCheckedStem) {
       showStemStatusForSubmitted(lastCheckedStem);
     } else {

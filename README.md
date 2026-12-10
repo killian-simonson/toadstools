@@ -34,7 +34,7 @@ Or open `docs/index.html` only if your browser allows local `fetch` of JSON (man
 
 ## Features
 
-- **Check** — ≤15-letter NWL validity, subtle tint, collapsed sanitized definition  
+- **Check** — ≤15-letter NWL validity, subtle tint, collapsed full NWL definition 
 - **Bingod** — 7-tile bingo finder (blanks, board letters)  
 - **Hooker** — front / back / front+back hooks  
 

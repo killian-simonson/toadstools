@@ -70,24 +70,15 @@ export function extractDefinitionXrefs(raw) {
 }
 
 /**
- * Clean gloss for a word; if derivative-only (sanitize empty), follow
- * cross-refs to a root that has a real definition.
+ * Full NWL definition string for a word (apparatus and all). No sanitizing
+ * or root-following — Check shows the entry exactly as bundled.
  * @param {string} word
  * @param {Record<string, string>} defs
  */
-export function resolveDefinition(word, defs, depth = 0) {
-  if (!word || !defs || depth > 4) return "";
-  const key = String(word).toUpperCase();
-  const raw = defs[key];
-  if (!raw) return "";
-  const cleaned = sanitizeDefinition(raw);
-  if (cleaned) return cleaned;
-  for (const ref of extractDefinitionXrefs(raw)) {
-    if (ref === key) continue;
-    const got = resolveDefinition(ref, defs, depth + 1);
-    if (got) return got;
-  }
-  return "";
+export function resolveDefinition(word, defs) {
+  if (!word || !defs) return "";
+  const raw = defs[String(word).toUpperCase()];
+  return raw ? String(raw) : "";
 }
 
 /**
