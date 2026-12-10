@@ -298,8 +298,8 @@ function finishCloseDefModal() {
   defModalClosing = false;
   els.defModal.classList.remove("is-open", "is-closing");
   els.defModal.hidden = true;
+  document.documentElement.classList.remove("is-modal-open");
   document.body.classList.remove("is-modal-open");
-  document.documentElement.style.removeProperty("--modal-scrollbar-gap");
   const prev = defModalReturnFocus;
   defModalReturnFocus = null;
   if (prev && typeof prev.focus === "function" && document.contains(prev)) {
@@ -330,9 +330,8 @@ function openDefModal(rawWord) {
 
   els.defModal.classList.remove("is-closing");
   els.defModal.hidden = false;
-  // Measure before locking scroll so classic scrollbars don't shift the page.
-  const gap = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
-  document.documentElement.style.setProperty("--modal-scrollbar-gap", `${gap}px`);
+  // Layout stays put via html scrollbar-gutter only (no body padding).
+  document.documentElement.classList.add("is-modal-open");
   document.body.classList.add("is-modal-open");
 
   // Double rAF so the browser applies the pre-open scale before popping in.

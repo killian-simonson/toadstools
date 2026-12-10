@@ -11,6 +11,7 @@
   --status-pending: #8a9284;
   --status-valid: #1b7a36;
   --status-invalid: #c62828;
+  --modal-scrim: rgba(28, 36, 24, 0.45);
   --mono: "SF Mono", "Menlo", "Consolas", ui-monospace, monospace;
   --sans: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --ui: "Avenir Next", "Segoe UI", system-ui, sans-serif;
@@ -26,8 +27,9 @@ html, body {
 }
 
 html {
-  /* Keep layout width stable when the vertical scrollbar appears/disappears. */
+  /* Single compensation path: reserve gutter always; do not also pad body. */
   scrollbar-gutter: stable;
+  background-color: var(--bg);
 }
 
 body {
@@ -584,8 +586,27 @@ body.check-invalid .check-input:focus {
 
 body.is-modal-open {
   overflow: hidden;
-  /* Fallback when scrollbar-gutter is unsupported / ignored with overflow:hidden. */
-  padding-right: var(--modal-scrollbar-gap, 0px);
+}
+
+/* Paint the reserved scrollbar gutter like the modal scrim (no extra padding). */
+html.is-modal-open {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--modal-scrim), var(--modal-scrim));
+  scrollbar-width: thin;
+  scrollbar-color: transparent var(--modal-scrim);
+}
+
+html.is-modal-open::-webkit-scrollbar {
+  width: 12px;
+  background: var(--modal-scrim);
+}
+
+html.is-modal-open::-webkit-scrollbar-track {
+  background: var(--modal-scrim);
+}
+
+html.is-modal-open::-webkit-scrollbar-thumb {
+  background: transparent;
 }
 
 .def-modal {
@@ -605,7 +626,7 @@ body.is-modal-open {
 .def-modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(28, 36, 24, 0.45);
+  background: var(--modal-scrim);
   backdrop-filter: blur(1px);
   opacity: 0;
 }
