@@ -532,6 +532,7 @@ body.is-modal-open {
   inset: 0;
   background: rgba(28, 36, 24, 0.45);
   backdrop-filter: blur(1px);
+  opacity: 0;
 }
 
 .def-modal-dialog {
@@ -545,6 +546,78 @@ body.is-modal-open {
   border: 1px solid var(--line);
   background: #fffdf8;
   box-shadow: 0 18px 48px rgba(28, 36, 24, 0.22);
+  transform: scale(0.72);
+  opacity: 0;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.def-modal.is-open .def-modal-backdrop {
+  animation: def-overlay-in 180ms ease-out forwards;
+}
+
+.def-modal.is-open .def-modal-dialog {
+  animation: def-box-pop-in 320ms cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
+}
+
+.def-modal.is-closing .def-modal-backdrop {
+  animation: def-overlay-out 160ms ease-in forwards;
+}
+
+.def-modal.is-closing .def-modal-dialog {
+  animation: def-box-pop-out 180ms cubic-bezier(0.4, 0.0, 0.7, 0.2) forwards;
+}
+
+@keyframes def-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes def-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes def-box-pop-in {
+  0% {
+    transform: scale(0.68);
+    opacity: 0;
+  }
+  72% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes def-box-pop-out {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.76);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .def-modal-backdrop,
+  .def-modal-dialog {
+    transform: none !important;
+    opacity: 1;
+    will-change: auto;
+  }
+
+  .def-modal.is-open .def-modal-backdrop,
+  .def-modal.is-open .def-modal-dialog,
+  .def-modal.is-closing .def-modal-backdrop,
+  .def-modal.is-closing .def-modal-dialog {
+    animation: none !important;
+  }
 }
 
 .def-modal-close {

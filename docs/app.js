@@ -270,14 +270,48 @@ function showCheckDefinition(word) {
 
 /** @type {Element | null} */
 let defModalReturnFocus = null;
+let defModalClosing = false;
+let defModalCloseTimer = 0;
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 function isDefModalOpen() {
-  return Boolean(els.defModal && !els.defModal.hidden);
+  return Boolean(
+    els.defModal &&
+      !els.defModal.hidden &&
+      els.defModal.classList.contains("is-open") &&
+      !defModalClosing
+  );
+}
+
+function finishCloseDefModal() {
+  if (!els.defModal) return;
+  if (defModalCloseTimer) {
+    clearTimeout(defModalCloseTimer);
+    defModalCloseTimer = 0;
+  }
+  defModalClosing = false;
+  els.defModal.classList.remove("is-open", "is-closing");
+  els.defModal.hidden = true;
+  document.body.classList.remove("is-modal-open");
+  const prev = defModalReturnFocus;
+  defModalReturnFocus = null;
+  if (prev && typeof prev.focus === "function" && document.contains(prev)) {
+    prev.focus({ preventScroll: true });
+  }
 }
 
 function openDefModal(rawWord) {
   const word = String(rawWord || "").toUpperCase();
   if (!word || !els.defModal) return;
+
+  if (defModalCloseTimer) {
+    clearTimeout(defModalCloseTimer);
+    defModalCloseTimer = 0;
+  }
+  defModalClosing = false;
 
   defModalReturnFocus = document.activeElement instanceof Element ? document.activeElement : null;
   els.defModalTitle.textContent = word;
@@ -290,20 +324,40 @@ function openDefModal(rawWord) {
     els.defModalGloss.classList.add("is-missing");
   }
 
+  els.defModal.classList.remove("is-closing");
   els.defModal.hidden = false;
   document.body.classList.add("is-modal-open");
-  els.defModalClose.focus();
+
+  // Double rAF so the browser applies the pre-open scale before popping in.
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (!els.defModal || els.defModal.hidden) return;
+      els.defModal.classList.add("is-open");
+      els.defModalClose.focus();
+    });
+  });
 }
 
 function closeDefModal() {
-  if (!els.defModal || els.defModal.hidden) return;
-  els.defModal.hidden = true;
-  document.body.classList.remove("is-modal-open");
-  const prev = defModalReturnFocus;
-  defModalReturnFocus = null;
-  if (prev && typeof prev.focus === "function" && document.contains(prev)) {
-    prev.focus({ preventScroll: true });
+  if (!els.defModal || els.defModal.hidden || defModalClosing) return;
+
+  if (prefersReducedMotion() || !els.defModal.classList.contains("is-open")) {
+    finishCloseDefModal();
+    return;
   }
+
+  defModalClosing = true;
+  els.defModal.classList.remove("is-open");
+  els.defModal.classList.add("is-closing");
+
+  const dialog = els.defModal.querySelector(".def-modal-dialog");
+  const onEnd = (event) => {
+    if (event.target !== dialog) return;
+    dialog.removeEventListener("animationend", onEnd);
+    finishCloseDefModal();
+  };
+  dialog?.addEventListener("animationend", onEnd);
+  defModalCloseTimer = window.setTimeout(() => finishCloseDefModal(), 240);
 }
 
 function bindDefModal() {
@@ -311,7 +365,7 @@ function bindDefModal() {
   els.defModalClose.addEventListener("click", () => closeDefModal());
   els.defModal.querySelector("[data-def-close]")?.addEventListener("click", () => closeDefModal());
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && isDefModalOpen()) {
+    if (event.key === "Escape" && (isDefModalOpen() || (els.defModal && !els.defModal.hidden && !defModalClosing))) {
       event.preventDefault();
       closeDefModal();
     }
