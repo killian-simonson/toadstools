@@ -454,6 +454,17 @@ body.check-invalid .check-input:focus {
   padding-bottom: 6px;
 }
 
+/* Hook results must grow with content; only the window scrolls. */
+#panelHooker,
+#panelHooker .results,
+#panelHooker .columns,
+#panelHooker .section,
+#panelHooker .section-body,
+#panelHooker .hook-list {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
 .hook-row {
   display: flex;
   align-items: baseline;
