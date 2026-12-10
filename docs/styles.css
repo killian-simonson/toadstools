@@ -557,7 +557,7 @@ body.is-modal-open {
 }
 
 .def-modal.is-open .def-modal-dialog {
-  animation: def-box-pop-in 320ms cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
+  animation: def-box-zoom-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
 .def-modal.is-closing .def-modal-backdrop {
@@ -565,7 +565,7 @@ body.is-modal-open {
 }
 
 .def-modal.is-closing .def-modal-dialog {
-  animation: def-box-pop-out 180ms cubic-bezier(0.4, 0.0, 0.7, 0.2) forwards;
+  animation: def-box-zoom-out 180ms cubic-bezier(0.4, 0.0, 0.7, 0.2) forwards;
 }
 
 @keyframes def-overlay-in {
@@ -578,14 +578,10 @@ body.is-modal-open {
   to { opacity: 0; }
 }
 
-@keyframes def-box-pop-in {
+@keyframes def-box-zoom-in {
   0% {
-    transform: scale(0.68);
+    transform: scale(0.72);
     opacity: 0;
-  }
-  72% {
-    transform: scale(1.07);
-    opacity: 1;
   }
   100% {
     transform: scale(1);
@@ -593,13 +589,13 @@ body.is-modal-open {
   }
 }
 
-@keyframes def-box-pop-out {
+@keyframes def-box-zoom-out {
   0% {
     transform: scale(1);
     opacity: 1;
   }
   100% {
-    transform: scale(0.76);
+    transform: scale(0.78);
     opacity: 0;
   }
 }
