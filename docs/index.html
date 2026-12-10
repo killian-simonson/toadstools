@@ -109,27 +109,54 @@
 
       <main id="hookResults" class="results" hidden>
         <div class="columns columns-3">
-          <section class="section" aria-labelledby="frontHeading">
-            <div class="section-head">
-              <h2 id="frontHeading">Front</h2>
+          <section class="section hook-section is-open" aria-labelledby="frontHeading">
+            <button
+              type="button"
+              class="section-head hook-toggle"
+              id="frontToggle"
+              aria-expanded="true"
+              aria-controls="frontBody"
+            >
+              <span class="hook-toggle-label">
+                <span class="hook-chevron" aria-hidden="true">›</span>
+                <h2 id="frontHeading">Front</h2>
+              </span>
               <span id="frontCount" class="count">0</span>
-            </div>
+            </button>
             <div id="frontBody" class="section-body hook-list"></div>
           </section>
 
-          <section class="section" aria-labelledby="backHeading">
-            <div class="section-head">
-              <h2 id="backHeading">Back</h2>
+          <section class="section hook-section" aria-labelledby="backHeading">
+            <button
+              type="button"
+              class="section-head hook-toggle"
+              id="backToggle"
+              aria-expanded="false"
+              aria-controls="backBody"
+            >
+              <span class="hook-toggle-label">
+                <span class="hook-chevron" aria-hidden="true">›</span>
+                <h2 id="backHeading">Back</h2>
+              </span>
               <span id="backCount" class="count">0</span>
-            </div>
+            </button>
             <div id="backBody" class="section-body hook-list"></div>
           </section>
 
-          <section class="section" aria-labelledby="bothHeading">
-            <div class="section-head">
-              <h2 id="bothHeading">Front+Back</h2>
+          <section class="section hook-section" aria-labelledby="bothHeading">
+            <button
+              type="button"
+              class="section-head hook-toggle"
+              id="bothToggle"
+              aria-expanded="false"
+              aria-controls="bothBody"
+            >
+              <span class="hook-toggle-label">
+                <span class="hook-chevron" aria-hidden="true">›</span>
+                <h2 id="bothHeading">Front+Back</h2>
+              </span>
               <span id="bothCount" class="count">0</span>
-            </div>
+            </button>
             <div id="bothBody" class="section-body hook-list"></div>
           </section>
         </div>

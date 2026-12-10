@@ -38,11 +38,26 @@ const els = {
   frontCount: document.getElementById("frontCount"),
   backCount: document.getElementById("backCount"),
   bothCount: document.getElementById("bothCount"),
+  frontToggle: document.getElementById("frontToggle"),
+  backToggle: document.getElementById("backToggle"),
+  bothToggle: document.getElementById("bothToggle"),
   checkInput: document.getElementById("checkInput"),
   checkStatus: document.getElementById("checkStatus"),
   checkDef: document.getElementById("checkDef"),
   checkDefText: document.getElementById("checkDefText"),
 };
+
+const MOBILE_MQ = window.matchMedia("(max-width: 768px)");
+
+function isMobileLayout() {
+  return MOBILE_MQ.matches;
+}
+
+/** Collapse the soft keyboard on narrow viewports. */
+function dismissMobileKeyboard(input) {
+  if (!isMobileLayout() || !input) return;
+  input.blur();
+}
 
 /** @type {Record<string, Record<string, string[]>> | null} */
 let bingoIndex = null;
@@ -180,6 +195,8 @@ function recomputeBingo() {
 function onRackEdit() {
   if (bingoResultsActive) clearBingoResults();
   recomputeBingo();
+  const v = validateRack(els.rackInput.value);
+  if (v.rack.length === 7) dismissMobileKeyboard(els.rackInput);
 }
 
 function setStatusEl(el, kind, pendingLabel) {
@@ -359,6 +376,7 @@ function submitStem() {
   renderHookColumn(els.bothBody, frontBack, "No front+back hooks");
 
   els.hookResults.hidden = false;
+  dismissMobileKeyboard(els.stemInput);
 }
 
 function submitCheck() {
@@ -372,6 +390,25 @@ function submitCheck() {
     showCheckDefinition(word);
   } else {
     clearCheckDefinition();
+  }
+  dismissMobileKeyboard(els.checkInput);
+}
+
+function setHookSectionOpen(section, open) {
+  section.classList.toggle("is-open", open);
+  const toggle = section.querySelector(".hook-toggle");
+  if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+function bindHookToggles() {
+  for (const toggle of [els.frontToggle, els.backToggle, els.bothToggle]) {
+    if (!toggle) continue;
+    toggle.addEventListener("click", () => {
+      if (!isMobileLayout()) return;
+      const section = toggle.closest(".hook-section");
+      if (!section) return;
+      setHookSectionOpen(section, !section.classList.contains("is-open"));
+    });
   }
 }
 
@@ -508,6 +545,7 @@ async function boot() {
   els.tabBingod.addEventListener("click", () => setTab("bingod"));
   els.tabHooker.addEventListener("click", () => setTab("hooker"));
   els.tabCheck.addEventListener("click", () => setTab("check"));
+  bindHookToggles();
 
   bindLockInput(els.rackInput, {
     normalize: normalizeTyped,
