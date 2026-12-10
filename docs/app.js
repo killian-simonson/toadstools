@@ -223,8 +223,8 @@ function clearCheckBackground() {
 
 function applyCheckBackground(valid) {
   clearCheckBackground();
-  // Wash only the Check panel (below header); never tint body/top chrome.
-  els.panelCheck.classList.add(valid ? "check-valid" : "check-invalid");
+  // Full-page wash including header (Check after Enter only).
+  document.body.classList.add(valid ? "check-valid" : "check-invalid");
 }
 
 function setCheckStatus(kind) {

@@ -28,8 +28,22 @@ html, body {
 body {
   color: var(--ink);
   font-family: var(--ui);
-  /* Flat neutral cream — no green/warm top radials (those read as “valid”). */
+  /* Flat cream by default — no green top radials on idle / other tabs. */
   background: var(--bg);
+  transition: background 220ms ease;
+}
+
+/* Check after Enter only: full-page wash including header. */
+body.check-valid {
+  background:
+    radial-gradient(1200px 560px at 50% 20%, #d5e4d3 0%, transparent 65%),
+    #e7efe4;
+}
+
+body.check-invalid {
+  background:
+    radial-gradient(1200px 560px at 50% 20%, #ead9d5 0%, transparent 65%),
+    #f3e8e4;
 }
 
 .app {
@@ -44,36 +58,7 @@ body {
   gap: 16px;
   align-items: flex-end;
   margin-bottom: 22px;
-  /* Stay on the neutral body bg; never inherit Check result wash. */
-  position: relative;
-  z-index: 2;
-  background: var(--bg);
-}
-
-/*
- * Check result wash lives on #panelCheck only (below header chrome).
- * No default tint; applied after Enter via .check-valid / .check-invalid.
- */
-#panelCheck.check-valid,
-#panelCheck.check-invalid {
-  margin-left: -20px;
-  margin-right: -20px;
-  padding-left: 20px;
-  padding-right: 20px;
-  border-radius: 0;
-  transition: background 220ms ease;
-}
-
-#panelCheck.check-valid {
-  background:
-    radial-gradient(900px 480px at 50% 35%, #d5e4d3 0%, transparent 70%),
-    #e7efe4;
-}
-
-#panelCheck.check-invalid {
-  background:
-    radial-gradient(900px 480px at 50% 35%, #ead9d5 0%, transparent 70%),
-    #f3e8e4;
+  background: transparent;
 }
 
 h1 {
