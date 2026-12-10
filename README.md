@@ -8,7 +8,7 @@ No Node server is required to use the site. Open the files under `docs/` via any
 
 Expected URL (project site):
 
-`https://killiansimonson-basys.github.io/Bingod-Public/`
+`https://killian-simonson.github.io/Bingod-Public/`
 
 Enable Pages:
 
