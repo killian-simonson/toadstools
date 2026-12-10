@@ -328,10 +328,6 @@ function openDefModal(rawWord) {
 
   els.defModal.classList.remove("is-closing");
   els.defModal.hidden = false;
-  // Measure before overflow:hidden. Overlay scrollbars → gap 0 → no pad.
-  const gap = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
-  document.documentElement.style.setProperty("--modal-scrollbar-gap", `${gap}px`);
-  document.body.classList.add("is-modal-open");
 
   // Double rAF so the browser applies the pre-open scale before popping in.
   requestAnimationFrame(() => {
