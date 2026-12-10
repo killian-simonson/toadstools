@@ -339,7 +339,7 @@ body.check-invalid .check-input:focus {
   gap: 18px;
 }
 
-/* Bingoes / Hook: gray empty shells until results appear. */
+/* Bingo / Hook: gray empty shells until results appear. */
 .results.is-idle .section {
   opacity: 0.42;
   filter: grayscale(0.15);

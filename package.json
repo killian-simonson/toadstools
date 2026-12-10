@@ -2,7 +2,7 @@
   "name": "toadstools",
   "version": "1.0.0",
   "private": true,
-  "description": "Toad'sTools static site for GitHub Pages (NWL23 Check / Hook / Bingoes)",
+  "description": "Toad'sTools static site for GitHub Pages (NWL23 Check / Hook / Bingo)",
   "type": "module",
   "scripts": {
     "rebuild-index": "python3 scripts/build_index.py",
