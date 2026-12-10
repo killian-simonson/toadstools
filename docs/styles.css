@@ -25,6 +25,11 @@ html, body {
   min-height: 100%;
 }
 
+html {
+  /* Keep layout width stable when the vertical scrollbar appears/disappears. */
+  scrollbar-gutter: stable;
+}
+
 body {
   color: var(--ink);
   font-family: var(--ui);
@@ -579,6 +584,8 @@ body.check-invalid .check-input:focus {
 
 body.is-modal-open {
   overflow: hidden;
+  /* Fallback when scrollbar-gutter is unsupported / ignored with overflow:hidden. */
+  padding-right: var(--modal-scrollbar-gap, 0px);
 }
 
 .def-modal {
