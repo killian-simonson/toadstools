@@ -70,15 +70,41 @@ export function extractDefinitionXrefs(raw) {
 }
 
 /**
- * Full NWL definition string for a word (apparatus and all). No sanitizing
- * or root-following — Check shows the entry exactly as bundled.
+ * Light NWL gloss cleanup for display: unwrap `{provides=v}` / `<provider=n>`
+ * style tags to the headword, drop `=pos` markup, keep bracketed forms
+ * like `[n PROVIDERS]` and other readable apparatus. Does not strip
+ * derivative lists or empty cross-ref-only entries the way sanitizeDefinition does.
+ */
+export function formatDefinition(raw) {
+  if (!raw) return "";
+  let s = String(raw);
+  // {word=pos} / <word=pos> / {word} / <word> → word
+  for (let i = 0; i < 4; i++) {
+    const next = s
+      .replace(/\{([A-Za-z][A-Za-z0-9']*)(?:=[^}]*)?\}/g, "$1")
+      .replace(/<([A-Za-z][A-Za-z0-9']*)(?:=[^>]*)?>/g, "$1");
+    if (next === s) break;
+    s = next;
+  }
+  // Stray =pos leftovers if any
+  s = s.replace(/=[a-z]{1,8}\b/gi, "");
+  s = s
+    .split("/")
+    .map((part) => part.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join(" / ");
+  return s.replace(/^[,;:.\-\s]+|[,;:.\-\s]+$/g, "").trim();
+}
+
+/**
+ * Formatted NWL definition for Check (light unwrap, no root-following).
  * @param {string} word
  * @param {Record<string, string>} defs
  */
 export function resolveDefinition(word, defs) {
   if (!word || !defs) return "";
   const raw = defs[String(word).toUpperCase()];
-  return raw ? String(raw) : "";
+  return raw ? formatDefinition(raw) : "";
 }
 
 /**

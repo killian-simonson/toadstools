@@ -246,10 +246,34 @@ function showCheckDefinition(word) {
   els.checkDef.hidden = false;
 }
 
+/** On mobile, put the caret at the end of the field’s text. */
+function placeCaretAtEnd(input) {
+  const len = String(input.value || "").length;
+  try {
+    input.setSelectionRange(len, len);
+  } catch (_) {
+    /* some input types reject selection */
+  }
+}
+
+function placeCaretAtEndSoon(input) {
+  if (!isMobileLayout()) return;
+  const go = () => placeCaretAtEnd(input);
+  requestAnimationFrame(() => {
+    go();
+    setTimeout(go, 0);
+  });
+}
+
 /** Focus a tab input unless mobile and the field already has content. */
 function maybeFocusTabInput(input) {
   if (isMobileLayout() && String(input.value || "").length > 0) return;
   input.focus();
+  placeCaretAtEndSoon(input);
+}
+
+function bindMobileCaretOnFocus(input) {
+  input.addEventListener("focus", () => placeCaretAtEndSoon(input));
 }
 
 function clearHookResults() {
@@ -530,6 +554,9 @@ async function boot() {
   els.tabHooker.addEventListener("click", () => setTab("hooker"));
   els.tabCheck.addEventListener("click", () => setTab("check"));
   bindHookToggles();
+  bindMobileCaretOnFocus(els.rackInput);
+  bindMobileCaretOnFocus(els.stemInput);
+  bindMobileCaretOnFocus(els.checkInput);
 
   bindLockInput(els.rackInput, {
     normalize: normalizeTyped,
@@ -567,6 +594,7 @@ async function boot() {
     nwlWordSet = new Set(nwlWords);
     nwlDefs = await defsRes.json();
     els.checkInput.focus();
+    placeCaretAtEndSoon(els.checkInput);
   } catch (err) {
     console.error(err);
   }
