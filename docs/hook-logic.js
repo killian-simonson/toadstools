@@ -96,15 +96,78 @@ export function formatDefinition(raw) {
   return s.replace(/^[,;:.\-\s]+|[,;:.\-\s]+$/g, "").trim();
 }
 
+/** Max hops when following NWL see / {word} / <word> pointer chains. */
+export const DEF_FOLLOW_MAX = 8;
+
+/** Uppercase headwords listed inside NWL apparatus like `[n FOOS, BARS]`. */
+export function extractBracketTargets(raw) {
+  if (!raw) return [];
+  const refs = [];
+  const seen = new Set();
+  for (const block of String(raw).matchAll(/\[[^\]]*\]/g)) {
+    for (const match of block[0].matchAll(/\b([A-Z]{2,})\b/g)) {
+      const word = match[1];
+      if (!seen.has(word)) {
+        seen.add(word);
+        refs.push(word);
+      }
+    }
+  }
+  return refs;
+}
+
+/** True when the entry is only a cross-ref / apparatus (no standalone gloss). */
+export function isPointerDefinition(raw) {
+  if (!raw) return false;
+  const text = String(raw).trim();
+  if (/^(see|also)\s+[A-Za-z]/i.test(text)) return true;
+  if (sanitizeDefinition(text) !== "") return false;
+  return (
+    extractDefinitionXrefs(text).length > 0 || extractBracketTargets(text).length > 0
+  );
+}
+
+/** Next headword from a see/also line, if any. */
+export function extractSeeTarget(raw) {
+  const match = String(raw || "")
+    .trim()
+    .match(/^(?:see|also)\s+([A-Za-z][A-Za-z']*)/i);
+  return match ? match[1].toUpperCase() : null;
+}
+
 /**
- * Formatted NWL definition for Check (light unwrap, no root-following).
+ * Formatted NWL definition for Check + modal: follow see/{word}/<word>
+ * pointer chains to the base gloss. Caps cycles / depth at DEF_FOLLOW_MAX.
  * @param {string} word
  * @param {Record<string, string>} defs
  */
 export function resolveDefinition(word, defs) {
   if (!word || !defs) return "";
-  const raw = defs[String(word).toUpperCase()];
-  return raw ? formatDefinition(raw) : "";
+  const visited = new Set();
+  let current = String(word).toUpperCase();
+  let lastRaw = "";
+
+  for (let depth = 0; depth < DEF_FOLLOW_MAX; depth++) {
+    if (visited.has(current)) break;
+    visited.add(current);
+    const raw = defs[current];
+    if (!raw) break;
+    lastRaw = raw;
+
+    if (!isPointerDefinition(raw)) {
+      return formatDefinition(raw);
+    }
+
+    const next =
+      extractSeeTarget(raw) ||
+      extractDefinitionXrefs(raw)[0] ||
+      extractBracketTargets(raw).find((w) => w !== current && defs[w]) ||
+      "";
+    if (!next || visited.has(next) || !defs[next]) break;
+    current = next;
+  }
+
+  return lastRaw ? formatDefinition(lastRaw) : "";
 }
 
 /**

@@ -787,48 +787,4 @@ details.group > summary::-webkit-details-marker {
   .hook-section:not(.is-open) .hook-toggle {
     margin-bottom: 0;
   }
-
-  /* Stage is a flow spacer only. Check core is fixed to the layout
-     viewport (see --check-core-top) so keyboard / visualViewport pans
-     cannot reflow its percentage position. */
-  .check-stage {
-    min-height: calc(100svh - 7.5rem);
-  }
-
-  .check-core {
-    position: fixed;
-    left: 50%;
-    top: var(--check-core-top, 8.25rem);
-    right: auto;
-    bottom: auto;
-    width: min(calc(100vw - 40px), 420px);
-    transform: translate3d(
-      calc(-50% + var(--check-vv-x, 0px)),
-      var(--check-vv-y, 0px),
-      0
-    );
-  }
-
-  .check-def-slot {
-    position: fixed;
-    left: 50%;
-    top: calc(var(--check-core-top, 8.25rem) + 4.75rem);
-    right: auto;
-    bottom: auto;
-    width: min(calc(100vw - 40px), 440px);
-    transform: translate3d(
-      calc(-50% + var(--check-vv-x, 0px)),
-      var(--check-vv-y, 0px),
-      0
-    );
-  }
-
-  /* While the Check field is focused, freeze document scroll so Chrome
-     cannot scroll-into-view the focused control. */
-  html.check-kb-lock,
-  body.check-kb-lock {
-    overflow: hidden !important;
-    overscroll-behavior: none;
-    height: 100%;
-  }
 }
