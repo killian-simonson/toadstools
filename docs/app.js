@@ -216,8 +216,20 @@ function setStemStatus(kind) {
   setStatusEl(els.stemStatus, kind, "ENTER TO SEARCH");
 }
 
+function clearCheckBackground() {
+  document.body.classList.remove("check-valid", "check-invalid");
+}
+
+function applyCheckBackground(valid) {
+  clearCheckBackground();
+  document.body.classList.add(valid ? "check-valid" : "check-invalid");
+}
+
 function setCheckStatus(kind) {
   setStatusEl(els.checkStatus, kind, "ENTER TO CHECK");
+  if (kind === "valid") applyCheckBackground(true);
+  else if (kind === "invalid") applyCheckBackground(false);
+  else clearCheckBackground();
 }
 
 function clearCheckDefinition() {
@@ -513,6 +525,8 @@ function setTab(tab) {
   els.panelBingod.hidden = tab !== "bingod";
   els.panelHooker.hidden = tab !== "hooker";
   els.panelCheck.hidden = tab !== "check";
+
+  if (tab !== "check") clearCheckBackground();
 
   if (tab === "check") {
     maybeFocusTabInput(els.checkInput);

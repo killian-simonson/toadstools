@@ -32,6 +32,22 @@ body {
     radial-gradient(1200px 500px at 10% -10%, #dfe8d4 0%, transparent 55%),
     radial-gradient(900px 420px at 100% 0%, #e8dcc8 0%, transparent 50%),
     var(--bg);
+  transition: background 220ms ease;
+}
+
+/* Check tab only — subtle aesthetic wash; cleared on edit / other tabs. */
+body.check-valid {
+  background:
+    radial-gradient(1200px 500px at 10% -10%, #c9dbc8 0%, transparent 55%),
+    radial-gradient(900px 420px at 100% 0%, #d5e2cf 0%, transparent 50%),
+    #e7efe4;
+}
+
+body.check-invalid {
+  background:
+    radial-gradient(1200px 500px at 10% -10%, #e8d4d0 0%, transparent 55%),
+    radial-gradient(900px 420px at 100% 0%, #e9d9d2 0%, transparent 50%),
+    #f3e8e4;
 }
 
 .app {
