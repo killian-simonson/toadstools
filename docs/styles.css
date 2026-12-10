@@ -108,6 +108,42 @@ h1 {
   display: none !important;
 }
 
+.about-panel {
+  padding-top: 8px;
+}
+
+.about-card {
+  max-width: 34rem;
+}
+
+.about-title {
+  margin: 0 0 10px;
+  font-family: var(--sans);
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.about-lede {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.about-body {
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.about-note {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
 .rack-bar {
   background: var(--panel);
   border: 1px solid var(--line);

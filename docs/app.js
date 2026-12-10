@@ -16,9 +16,11 @@ const els = {
   tabBingor: document.getElementById("tabBingor"),
   tabHooker: document.getElementById("tabHooker"),
   tabCheck: document.getElementById("tabCheck"),
+  tabAbout: document.getElementById("tabAbout"),
   panelBingor: document.getElementById("panelBingor"),
   panelHooker: document.getElementById("panelHooker"),
   panelCheck: document.getElementById("panelCheck"),
+  panelAbout: document.getElementById("panelAbout"),
   rackInput: document.getElementById("rackInput"),
   rackCount: document.getElementById("rackCount"),
   results: document.getElementById("results"),
@@ -658,9 +660,11 @@ function setTab(tab) {
   els.tabBingor.classList.toggle("is-active", tab === "bingor");
   els.tabHooker.classList.toggle("is-active", tab === "hooker");
   els.tabCheck.classList.toggle("is-active", tab === "check");
+  els.tabAbout.classList.toggle("is-active", tab === "about");
   els.panelBingor.hidden = tab !== "bingor";
   els.panelHooker.hidden = tab !== "hooker";
   els.panelCheck.hidden = tab !== "check";
+  els.panelAbout.hidden = tab !== "about";
 
   if (tab !== "check") clearCheckResultStyle();
 
@@ -674,7 +678,7 @@ function setTab(tab) {
     }
   } else if (tab === "bingor") {
     maybeFocusTabInput(els.rackInput);
-  } else {
+  } else if (tab === "hooker") {
     maybeFocusTabInput(els.stemInput);
     updateHookCapNote();
     if (lastCheckedStem !== null && normalizeStem(els.stemInput.value) === lastCheckedStem) {
@@ -689,6 +693,7 @@ async function boot() {
   els.tabBingor.addEventListener("click", () => setTab("bingor"));
   els.tabHooker.addEventListener("click", () => setTab("hooker"));
   els.tabCheck.addEventListener("click", () => setTab("check"));
+  els.tabAbout.addEventListener("click", () => setTab("about"));
   bindHookToggles();
   bindDefModal();
   bindMobileCaretOnFocus(els.rackInput);
