@@ -182,7 +182,7 @@ export function maxHookWordLength(stemLen) {
 }
 
 /**
- * Find front / back / front+back hooks for a stem against a word list.
+ * Find front / back / dual hooks for a stem against a word list.
  * Result words are longer than the stem and ≤15, except short stems:
  * length-1 stems only return words ≤4; length-2 stems only ≤5.
  * @param {string} stem
@@ -262,7 +262,7 @@ export function compareFrontBack(a, b) {
 }
 
 /**
- * Front+Back: total hooked letters asc, then front hooked letters desc
+ * Dual: total hooked letters asc, then front hooked letters desc
  * (matches example A+D, AB+D, A+ED), then label, then word.
  */
 export function compareFrontBackBoth(a, b) {

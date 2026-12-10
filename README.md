@@ -35,7 +35,7 @@ Or: `npm run preview` from the repo root.
 ## Modes
 
 - **Check** — ≤15-letter NWL validity, collapsed lightly cleaned NWL definition; green/red input text & border after Enter (default tab)  
-- **Hook** — front / back / front+back hooks  
+- **Hook** — front / back / dual hooks  
 - **Bingo** — 7-tile bingo finder (blanks; all distinct 8/9 board-letter placements)  
 
 Hook and Bingo gray out empty result boxes until results appear.

@@ -537,7 +537,7 @@ function submitStem() {
 
   renderHookColumn(els.frontBody, front, "No front hooks");
   renderHookColumn(els.backBody, back, "No back hooks");
-  renderHookColumn(els.bothBody, frontBack, "No front+back hooks");
+  renderHookColumn(els.bothBody, frontBack, "No dual hooks");
 
   setResultsIdle(els.hookResults, false);
   dismissMobileKeyboard(els.stemInput);
