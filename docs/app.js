@@ -30,6 +30,7 @@ const els = {
   ninesCount: document.getElementById("ninesCount"),
   stemInput: document.getElementById("stemInput"),
   stemStatus: document.getElementById("stemStatus"),
+  hookCapNote: document.getElementById("hookCapNote"),
   hookResults: document.getElementById("hookResults"),
   frontBody: document.getElementById("frontBody"),
   backBody: document.getElementById("backBody"),
@@ -490,6 +491,12 @@ function normalizeCheckField() {
   return word;
 }
 
+function updateHookCapNote(stem = normalizeStem(els.stemInput.value)) {
+  if (!els.hookCapNote) return;
+  const len = String(stem || "").length;
+  els.hookCapNote.hidden = !(len === 1 || len === 2);
+}
+
 function onStemEdit() {
   normalizeStemField();
   // Any edit after Enter fully resets — even if the stem is typed back the same.
@@ -498,6 +505,7 @@ function onStemEdit() {
     clearHookResults();
   }
   setStemStatus("pending");
+  updateHookCapNote();
 }
 
 function onCheckEdit() {
@@ -514,6 +522,7 @@ function submitStem() {
 
   const stem = normalizeStemField();
   lastCheckedStem = stem;
+  updateHookCapNote(stem);
   showStemStatusForSubmitted(stem);
 
   if (!stem.length) {

@@ -372,6 +372,20 @@ body.check-invalid .check-input:focus {
   letter-spacing: 0.08em;
 }
 
+.hook-cap-note {
+  margin: -10px 4px 16px;
+  padding: 0 2px;
+  color: var(--faint);
+  font-family: var(--ui);
+  font-size: 0.78rem;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.hook-cap-note[hidden] {
+  display: none !important;
+}
+
 .hook-toggle {
   appearance: none;
   border: none;
