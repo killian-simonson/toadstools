@@ -451,8 +451,6 @@ body.check-invalid .check-input:focus {
 }
 
 .hook-list {
-  max-height: min(70vh, 720px);
-  overflow: auto;
   padding-bottom: 6px;
 }
 
