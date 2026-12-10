@@ -1,0 +1,555 @@
+import {
+  normalizeTyped,
+  validateRack,
+  search,
+} from "./bingo-logic.js";
+import {
+  normalizeStem,
+  normalizeCheckWord,
+  resolveDefinition,
+  STEM_MAX,
+  CHECK_MAX,
+  findHooks,
+} from "./hook-logic.js";
+
+const els = {
+  tabBingod: document.getElementById("tabBingod"),
+  tabHooker: document.getElementById("tabHooker"),
+  tabCheck: document.getElementById("tabCheck"),
+  panelBingod: document.getElementById("panelBingod"),
+  panelHooker: document.getElementById("panelHooker"),
+  panelCheck: document.getElementById("panelCheck"),
+  indexMeta: document.getElementById("indexMeta"),
+  rackInput: document.getElementById("rackInput"),
+  rackCount: document.getElementById("rackCount"),
+  results: document.getElementById("results"),
+  sevensBody: document.getElementById("sevensBody"),
+  eightsBody: document.getElementById("eightsBody"),
+  ninesBody: document.getElementById("ninesBody"),
+  sevensCount: document.getElementById("sevensCount"),
+  eightsCount: document.getElementById("eightsCount"),
+  ninesCount: document.getElementById("ninesCount"),
+  stemInput: document.getElementById("stemInput"),
+  stemStatus: document.getElementById("stemStatus"),
+  hookResults: document.getElementById("hookResults"),
+  frontBody: document.getElementById("frontBody"),
+  backBody: document.getElementById("backBody"),
+  bothBody: document.getElementById("bothBody"),
+  frontCount: document.getElementById("frontCount"),
+  backCount: document.getElementById("backCount"),
+  bothCount: document.getElementById("bothCount"),
+  checkInput: document.getElementById("checkInput"),
+  checkStatus: document.getElementById("checkStatus"),
+  checkDef: document.getElementById("checkDef"),
+  checkDefText: document.getElementById("checkDefText"),
+};
+
+/** @type {Record<string, Record<string, string[]>> | null} */
+let bingoIndex = null;
+/** @type {string[] | null} */
+let nwlWords = null;
+/** @type {Set<string> | null} */
+let nwlWordSet = null;
+/** @type {Record<string, string> | null} */
+let nwlDefs = null;
+
+let activeTab = "check";
+/** Last stem submitted with Enter (null = never checked this session). */
+let lastCheckedStem = null;
+/** Last Check-tab word submitted with Enter. */
+let lastCheckedWord = null;
+/** Bingod currently showing results for a complete rack. */
+let bingoResultsActive = false;
+
+function hasNonEmptySelection(input) {
+  return input.selectionStart !== input.selectionEnd;
+}
+
+function wordList(items) {
+  const ul = document.createElement("ul");
+  ul.className = "word-list";
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.textContent = typeof item === "string" ? item : item.display;
+    ul.appendChild(li);
+  }
+  return ul;
+}
+
+function renderWordBlock(container, items, emptyMessage) {
+  container.replaceChildren();
+  if (!items.length) {
+    const p = document.createElement("p");
+    p.className = "muted-line";
+    p.textContent = emptyMessage;
+    container.appendChild(p);
+    return;
+  }
+  container.appendChild(wordList(items));
+}
+
+function renderGroups(container, groups, keyFn, itemsFn, emptyMessage, wideKey = false) {
+  container.replaceChildren();
+  if (!groups.length) {
+    const p = document.createElement("p");
+    p.className = "muted-line";
+    p.textContent = emptyMessage;
+    container.appendChild(p);
+    return;
+  }
+
+  for (const group of groups) {
+    const items = itemsFn(group);
+    const details = document.createElement("details");
+    details.className = "group";
+    details.open = groups.length <= 8;
+
+    const summary = document.createElement("summary");
+    const key = document.createElement("span");
+    key.className = wideKey ? "group-key wide" : "group-key";
+    key.textContent = keyFn(group);
+
+    const count = document.createElement("span");
+    count.className = "group-count";
+    count.textContent = String(items.length);
+
+    summary.append(key, count);
+    details.append(summary, wordList(items));
+    container.appendChild(details);
+  }
+}
+
+function setCountClass(el, n, readyAt) {
+  el.classList.toggle("is-ready", n === readyAt);
+  el.classList.toggle("is-warn", n > 0 && n !== readyAt);
+}
+
+function clearBingoResults() {
+  bingoResultsActive = false;
+  els.results.hidden = true;
+  els.sevensCount.textContent = "0";
+  els.eightsCount.textContent = "0";
+  els.ninesCount.textContent = "0";
+  els.sevensBody.replaceChildren();
+  els.eightsBody.replaceChildren();
+  els.ninesBody.replaceChildren();
+}
+
+function recomputeBingo() {
+  if (!bingoIndex) return;
+
+  const v = validateRack(els.rackInput.value);
+  els.rackCount.textContent = `${v.rack.length}/7`;
+  setCountClass(els.rackCount, v.rack.length, 7);
+
+  if (!v.ok) {
+    clearBingoResults();
+    return;
+  }
+
+  const result = search(bingoIndex, v.rack);
+  const eightTotal = result.eightsByLetter.reduce((n, g) => n + g.items.length, 0);
+  const nineTotal = result.ninesByBoard.reduce((n, g) => n + g.items.length, 0);
+
+  els.sevensCount.textContent = String(result.sevens.length);
+  els.eightsCount.textContent = String(eightTotal);
+  els.ninesCount.textContent = String(nineTotal);
+
+  renderWordBlock(els.sevensBody, result.sevens, "No 7-letter bingoes");
+  renderGroups(
+    els.eightsBody,
+    result.eightsByLetter,
+    (g) => g.letter,
+    (g) => g.items,
+    "No 8-letter bingoes"
+  );
+  renderGroups(
+    els.ninesBody,
+    result.ninesByBoard,
+    (g) => g.label,
+    (g) => g.items,
+    "No 9-letter bingoes",
+    true
+  );
+
+  bingoResultsActive = true;
+  els.results.hidden = false;
+}
+
+/** Wipe prior Bingod results on edit, then live-search if rack is ready. */
+function onRackEdit() {
+  if (bingoResultsActive) clearBingoResults();
+  recomputeBingo();
+}
+
+function setStatusEl(el, kind, pendingLabel) {
+  el.classList.remove("is-pending", "is-valid", "is-invalid");
+  if (kind === "valid") {
+    el.textContent = "VALID";
+    el.classList.add("is-valid");
+  } else if (kind === "invalid") {
+    el.textContent = "INVALID";
+    el.classList.add("is-invalid");
+  } else {
+    el.textContent = pendingLabel;
+    el.classList.add("is-pending");
+  }
+}
+
+function setStemStatus(kind) {
+  setStatusEl(els.stemStatus, kind, "ENTER TO SEARCH");
+}
+
+function setCheckStatus(kind) {
+  setStatusEl(els.checkStatus, kind, "ENTER TO CHECK");
+}
+
+function clearCheckBackground() {
+  document.body.classList.remove("check-valid", "check-invalid");
+}
+
+function applyCheckBackground(valid) {
+  clearCheckBackground();
+  document.body.classList.add(valid ? "check-valid" : "check-invalid");
+}
+
+function clearCheckDefinition() {
+  els.checkDef.hidden = true;
+  els.checkDef.open = false;
+  els.checkDefText.textContent = "";
+}
+
+function showCheckDefinition(word) {
+  const cleaned = resolveDefinition(word, nwlDefs || {});
+  if (!cleaned) {
+    clearCheckDefinition();
+    return;
+  }
+  els.checkDefText.textContent = cleaned;
+  els.checkDef.open = false;
+  els.checkDef.hidden = false;
+}
+
+function clearHookResults() {
+  els.hookResults.hidden = true;
+  els.frontCount.textContent = "0";
+  els.backCount.textContent = "0";
+  els.bothCount.textContent = "0";
+  els.frontBody.replaceChildren();
+  els.backBody.replaceChildren();
+  els.bothBody.replaceChildren();
+}
+
+function showStemStatusForSubmitted(stem) {
+  if (!stem.length) {
+    setStemStatus("pending");
+    return;
+  }
+  const valid = nwlWordSet ? nwlWordSet.has(stem) : false;
+  setStemStatus(valid ? "valid" : "invalid");
+}
+
+function showCheckStatusForSubmitted(word) {
+  if (!word.length) {
+    setCheckStatus("pending");
+    clearCheckBackground();
+    clearCheckDefinition();
+    return;
+  }
+  const valid = nwlWordSet ? nwlWordSet.has(word) : false;
+  setCheckStatus(valid ? "valid" : "invalid");
+  if (activeTab === "check") applyCheckBackground(valid);
+  if (valid) showCheckDefinition(word);
+  else clearCheckDefinition();
+}
+
+function renderHookColumn(container, rows, emptyMessage) {
+  container.replaceChildren();
+  if (!rows.length) {
+    const p = document.createElement("p");
+    p.className = "muted-line";
+    p.textContent = emptyMessage;
+    container.appendChild(p);
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  let prevHookLen = null;
+  for (const row of rows) {
+    const div = document.createElement("div");
+    div.className = "hook-row";
+    if (prevHookLen !== null && row.hookLen !== prevHookLen) {
+      div.classList.add("is-len-break");
+    }
+    prevHookLen = row.hookLen;
+    const label = document.createElement("span");
+    label.className = "hook-label";
+    label.textContent = row.label;
+    const word = document.createElement("span");
+    word.className = "hook-word";
+    word.textContent = row.word;
+    div.append(label, word);
+    frag.appendChild(div);
+  }
+  container.appendChild(frag);
+}
+
+function normalizeStemField() {
+  const stem = normalizeStem(els.stemInput.value);
+  if (stem !== els.stemInput.value) {
+    const pos = els.stemInput.selectionStart;
+    els.stemInput.value = stem;
+    if (typeof pos === "number") {
+      els.stemInput.setSelectionRange(Math.min(pos, stem.length), Math.min(pos, stem.length));
+    }
+  }
+  return stem;
+}
+
+function normalizeCheckField() {
+  const word = normalizeCheckWord(els.checkInput.value);
+  if (word !== els.checkInput.value) {
+    const pos = els.checkInput.selectionStart;
+    els.checkInput.value = word;
+    if (typeof pos === "number") {
+      els.checkInput.setSelectionRange(Math.min(pos, word.length), Math.min(pos, word.length));
+    }
+  }
+  return word;
+}
+
+function onStemEdit() {
+  normalizeStemField();
+  // Any edit after Enter fully resets — even if the stem is typed back the same.
+  if (lastCheckedStem !== null) {
+    lastCheckedStem = null;
+    clearHookResults();
+  }
+  setStemStatus("pending");
+}
+
+function onCheckEdit() {
+  normalizeCheckField();
+  if (lastCheckedWord !== null) {
+    lastCheckedWord = null;
+    clearCheckBackground();
+    clearCheckDefinition();
+  }
+  setCheckStatus("pending");
+}
+
+function submitStem() {
+  if (!nwlWords || !nwlWordSet) return;
+
+  const stem = normalizeStemField();
+  lastCheckedStem = stem;
+  showStemStatusForSubmitted(stem);
+
+  if (!stem.length) {
+    clearHookResults();
+    return;
+  }
+
+  const { front, back, frontBack } = findHooks(stem, nwlWords);
+  els.frontCount.textContent = String(front.length);
+  els.backCount.textContent = String(back.length);
+  els.bothCount.textContent = String(frontBack.length);
+
+  renderHookColumn(els.frontBody, front, "No front hooks");
+  renderHookColumn(els.backBody, back, "No back hooks");
+  renderHookColumn(els.bothBody, frontBack, "No front+back hooks");
+
+  els.hookResults.hidden = false;
+}
+
+function submitCheck() {
+  if (!nwlWordSet) return;
+
+  const word = normalizeCheckField();
+  lastCheckedWord = word.length ? word : null;
+  showCheckStatusForSubmitted(word);
+
+  if (word.length && nwlWordSet.has(word)) {
+    showCheckDefinition(word);
+  } else {
+    clearCheckDefinition();
+  }
+}
+
+function bindLockInput(input, {
+  normalize,
+  maxLen,
+  onChange,
+  onEnter = null,
+}) {
+  const allowWhenFull = new Set([
+    "Backspace",
+    "Delete",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "ArrowDown",
+    "Home",
+    "End",
+    "Tab",
+    "Escape",
+    "Enter",
+  ]);
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && onEnter) {
+      event.preventDefault();
+      onEnter();
+      return;
+    }
+
+    const current = normalize(input.value);
+    if (current.length < maxLen) return;
+    if (hasNonEmptySelection(input)) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (allowWhenFull.has(event.key)) return;
+    if (event.key.length === 1) event.preventDefault();
+  });
+
+  input.addEventListener("beforeinput", (event) => {
+    const current = normalize(input.value);
+    if (current.length < maxLen) return;
+    if (event.inputType && event.inputType.startsWith("delete")) return;
+    if (hasNonEmptySelection(input)) return;
+    if (
+      event.inputType === "insertText" ||
+      event.inputType === "insertFromPaste" ||
+      event.inputType === "insertCompositionText"
+    ) {
+      event.preventDefault();
+    }
+  });
+
+  input.addEventListener("input", () => {
+    const cleaned = normalize(input.value);
+    if (cleaned !== input.value) {
+      const pos = input.selectionStart;
+      input.value = cleaned;
+      if (typeof pos === "number") {
+        input.setSelectionRange(Math.min(pos, cleaned.length), Math.min(pos, cleaned.length));
+      }
+    }
+    onChange();
+  });
+
+  input.addEventListener("paste", (event) => {
+    event.preventDefault();
+    const text = (event.clipboardData || window.clipboardData).getData("text");
+    if (!hasNonEmptySelection(input) && normalize(input.value).length >= maxLen) return;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    const next = normalize(input.value.slice(0, start) + text + input.value.slice(end));
+    input.value = next;
+    const inserted = normalize(text).length;
+    const caret = Math.min(start + inserted, next.length);
+    input.setSelectionRange(caret, caret);
+    onChange();
+  });
+}
+
+function setTab(tab) {
+  activeTab = tab;
+  els.tabBingod.classList.toggle("is-active", tab === "bingod");
+  els.tabHooker.classList.toggle("is-active", tab === "hooker");
+  els.tabCheck.classList.toggle("is-active", tab === "check");
+  els.panelBingod.hidden = tab !== "bingod";
+  els.panelHooker.hidden = tab !== "hooker";
+  els.panelCheck.hidden = tab !== "check";
+
+  if (tab !== "check") clearCheckBackground();
+
+  if (tab === "check") {
+    els.checkInput.focus();
+    if (lastCheckedWord !== null && normalizeCheckWord(els.checkInput.value) === lastCheckedWord) {
+      showCheckStatusForSubmitted(lastCheckedWord);
+    } else {
+      setCheckStatus("pending");
+      clearCheckBackground();
+      clearCheckDefinition();
+    }
+  } else if (tab === "bingod") {
+    els.rackInput.focus();
+  } else {
+    els.stemInput.focus();
+    if (lastCheckedStem !== null && normalizeStem(els.stemInput.value) === lastCheckedStem) {
+      showStemStatusForSubmitted(lastCheckedStem);
+    } else {
+      setStemStatus("pending");
+    }
+  }
+  updateMeta();
+}
+
+function updateMeta() {
+  if (activeTab === "bingod") {
+    if (!bingoIndex) {
+      els.indexMeta.textContent = "Loading bingo index…";
+      return;
+    }
+    const count = [7, 8, 9].reduce((n, len) => {
+      const bucket = bingoIndex[String(len)] || {};
+      return n + Object.values(bucket).reduce((m, words) => m + words.length, 0);
+    }, 0);
+    els.indexMeta.textContent = `${count.toLocaleString()} bingo words · 7/8/9`;
+  } else if (!nwlWords) {
+    els.indexMeta.textContent = "Loading word list…";
+  } else if (activeTab === "hooker") {
+    els.indexMeta.textContent = `${nwlWords.length.toLocaleString()} words · hooks ≤15`;
+  } else {
+    els.indexMeta.textContent = `${nwlWords.length.toLocaleString()} words · check ≤15`;
+  }
+}
+
+async function boot() {
+  els.tabBingod.addEventListener("click", () => setTab("bingod"));
+  els.tabHooker.addEventListener("click", () => setTab("hooker"));
+  els.tabCheck.addEventListener("click", () => setTab("check"));
+
+  bindLockInput(els.rackInput, {
+    normalize: normalizeTyped,
+    maxLen: 7,
+    onChange: onRackEdit,
+  });
+  bindLockInput(els.stemInput, {
+    normalize: normalizeStem,
+    maxLen: STEM_MAX,
+    onChange: onStemEdit,
+    onEnter: submitStem,
+  });
+  bindLockInput(els.checkInput, {
+    normalize: normalizeCheckWord,
+    maxLen: CHECK_MAX,
+    onChange: onCheckEdit,
+    onEnter: submitCheck,
+  });
+
+  setStemStatus("pending");
+  setCheckStatus("pending");
+  clearCheckDefinition();
+
+  try {
+    const [bingoRes, wordsRes, defsRes] = await Promise.all([
+      fetch("bingo-index.json"),
+      fetch("nwl-words.json"),
+      fetch("nwl-defs.json"),
+    ]);
+    if (!bingoRes.ok) throw new Error(`bingo-index HTTP ${bingoRes.status}`);
+    if (!wordsRes.ok) throw new Error(`nwl-words HTTP ${wordsRes.status}`);
+    if (!defsRes.ok) throw new Error(`nwl-defs HTTP ${defsRes.status}`);
+    bingoIndex = await bingoRes.json();
+    nwlWords = await wordsRes.json();
+    nwlWordSet = new Set(nwlWords);
+    nwlDefs = await defsRes.json();
+    updateMeta();
+    els.checkInput.focus();
+  } catch (err) {
+    els.indexMeta.textContent = "Index failed to load";
+    console.error(err);
+  }
+}
+
+boot();

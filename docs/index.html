@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bingod</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div>
+        <h1>Bingod</h1>
+        <p class="tagline">NWL23</p>
+      </div>
+      <div class="header-right">
+        <nav class="tabs" aria-label="Mode">
+          <button type="button" class="tab is-active" data-tab="check" id="tabCheck">Check</button>
+          <button type="button" class="tab" data-tab="bingod" id="tabBingod">Bingod</button>
+          <button type="button" class="tab" data-tab="hooker" id="tabHooker">Hooker</button>
+        </nav>
+        <p id="indexMeta" class="meta" aria-live="polite">Loading…</p>
+      </div>
+    </header>
+
+    <section id="panelCheck" class="panel">
+      <div class="check-stage">
+        <div class="check-core">
+          <input
+            id="checkInput"
+            class="rack-input check-input"
+            type="text"
+            maxlength="15"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            placeholder="WORD"
+            autofocus
+          />
+          <p id="checkStatus" class="stem-status check-status is-pending" aria-live="polite">ENTER TO CHECK</p>
+        </div>
+        <div class="check-def-slot">
+          <details id="checkDef" class="check-def" hidden>
+            <summary><span class="check-def-arrow" aria-hidden="true">›</span><span class="check-def-title">Definition</span></summary>
+            <p id="checkDefText" class="check-def-text"></p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="panelBingod" class="panel" hidden>
+      <section class="rack-bar" aria-label="Rack entry">
+        <input
+          id="rackInput"
+          class="rack-input"
+          type="text"
+          maxlength="7"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="RACK"
+        />
+        <span id="rackCount" class="rack-count">0/7</span>
+      </section>
+
+      <main id="results" class="results" hidden>
+        <section class="section section-sevens" aria-labelledby="sevensHeading">
+          <div class="section-head">
+            <h2 id="sevensHeading">7-letter bingoes</h2>
+            <span id="sevensCount" class="count">0</span>
+          </div>
+          <div id="sevensBody" class="section-body"></div>
+        </section>
+
+        <div class="columns">
+          <section class="section section-eights" aria-labelledby="eightsHeading">
+            <div class="section-head">
+              <h2 id="eightsHeading">8-letter bingoes</h2>
+              <span id="eightsCount" class="count">0</span>
+            </div>
+            <div id="eightsBody" class="section-body"></div>
+          </section>
+
+          <section class="section section-nines" aria-labelledby="ninesHeading">
+            <div class="section-head">
+              <h2 id="ninesHeading">9-letter bingoes</h2>
+              <span id="ninesCount" class="count">0</span>
+            </div>
+            <div id="ninesBody" class="section-body"></div>
+          </section>
+        </div>
+      </main>
+    </section>
+
+    <section id="panelHooker" class="panel" hidden>
+      <section class="rack-bar" aria-label="Stem entry">
+        <input
+          id="stemInput"
+          class="rack-input stem-input"
+          type="text"
+          maxlength="14"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="STEM"
+        />
+        <span id="stemStatus" class="stem-status is-pending" aria-live="polite">ENTER TO SEARCH</span>
+      </section>
+
+      <main id="hookResults" class="results" hidden>
+        <div class="columns columns-3">
+          <section class="section" aria-labelledby="frontHeading">
+            <div class="section-head">
+              <h2 id="frontHeading">Front</h2>
+              <span id="frontCount" class="count">0</span>
+            </div>
+            <div id="frontBody" class="section-body hook-list"></div>
+          </section>
+
+          <section class="section" aria-labelledby="backHeading">
+            <div class="section-head">
+              <h2 id="backHeading">Back</h2>
+              <span id="backCount" class="count">0</span>
+            </div>
+            <div id="backBody" class="section-body hook-list"></div>
+          </section>
+
+          <section class="section" aria-labelledby="bothHeading">
+            <div class="section-head">
+              <h2 id="bothHeading">Front+Back</h2>
+              <span id="bothCount" class="count">0</span>
+            </div>
+            <div id="bothBody" class="section-body hook-list"></div>
+          </section>
+        </div>
+      </main>
+    </section>
+  </div>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

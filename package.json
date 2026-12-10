@@ -1,0 +1,12 @@
+{
+  "name": "bingod-public",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bingod static site for GitHub Pages (NWL23 study tools)",
+  "type": "module",
+  "scripts": {
+    "rebuild-index": "python3 scripts/build_index.py",
+    "test": "node scripts/test_board_placement.js && node scripts/test_hooks.js",
+    "preview": "python3 -m http.server 8787 --directory docs"
+  }
+}
