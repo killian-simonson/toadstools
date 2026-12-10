@@ -220,15 +220,6 @@ function setCheckStatus(kind) {
   setStatusEl(els.checkStatus, kind, "ENTER TO CHECK");
 }
 
-function clearCheckBackground() {
-  document.body.classList.remove("check-valid", "check-invalid");
-}
-
-function applyCheckBackground(valid) {
-  clearCheckBackground();
-  document.body.classList.add(valid ? "check-valid" : "check-invalid");
-}
-
 function clearCheckDefinition() {
   els.checkDef.hidden = true;
   els.checkDef.open = false;
@@ -298,13 +289,11 @@ function showStemStatusForSubmitted(stem) {
 function showCheckStatusForSubmitted(word) {
   if (!word.length) {
     setCheckStatus("pending");
-    clearCheckBackground();
     clearCheckDefinition();
     return;
   }
   const valid = nwlWordSet ? nwlWordSet.has(word) : false;
   setCheckStatus(valid ? "valid" : "invalid");
-  if (activeTab === "check") applyCheckBackground(valid);
   if (valid) showCheckDefinition(word);
   else clearCheckDefinition();
 }
@@ -377,7 +366,6 @@ function onCheckEdit() {
   normalizeCheckField();
   if (lastCheckedWord !== null) {
     lastCheckedWord = null;
-    clearCheckBackground();
     clearCheckDefinition();
   }
   setCheckStatus("pending");
@@ -526,15 +514,12 @@ function setTab(tab) {
   els.panelHooker.hidden = tab !== "hooker";
   els.panelCheck.hidden = tab !== "check";
 
-  if (tab !== "check") clearCheckBackground();
-
   if (tab === "check") {
     maybeFocusTabInput(els.checkInput);
     if (lastCheckedWord !== null && normalizeCheckWord(els.checkInput.value) === lastCheckedWord) {
       showCheckStatusForSubmitted(lastCheckedWord);
     } else {
       setCheckStatus("pending");
-      clearCheckBackground();
       clearCheckDefinition();
     }
   } else if (tab === "bingod") {
