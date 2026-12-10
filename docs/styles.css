@@ -26,12 +26,6 @@ html, body {
   min-height: 100%;
 }
 
-html {
-  /* Single compensation path: reserve gutter always; do not also pad body. */
-  scrollbar-gutter: stable;
-  background-color: var(--bg);
-}
-
 body {
   color: var(--ink);
   font-family: var(--ui);
@@ -584,29 +578,14 @@ body.check-invalid .check-input:focus {
   color: var(--accent);
 }
 
+/* Compensate only when a classic scrollbar was present (gap measured in JS). */
 body.is-modal-open {
   overflow: hidden;
-}
-
-/* Paint the reserved scrollbar gutter like the modal scrim (no extra padding). */
-html.is-modal-open {
-  background-color: var(--bg);
-  background-image: linear-gradient(var(--modal-scrim), var(--modal-scrim));
-  scrollbar-width: thin;
-  scrollbar-color: transparent var(--modal-scrim);
-}
-
-html.is-modal-open::-webkit-scrollbar {
-  width: 12px;
-  background: var(--modal-scrim);
-}
-
-html.is-modal-open::-webkit-scrollbar-track {
-  background: var(--modal-scrim);
-}
-
-html.is-modal-open::-webkit-scrollbar-thumb {
-  background: transparent;
+  padding-right: var(--modal-scrollbar-gap, 0px);
+  background:
+    linear-gradient(var(--modal-scrim), var(--modal-scrim))
+      right top / var(--modal-scrollbar-gap, 0px) 100% no-repeat,
+    var(--bg);
 }
 
 .def-modal {
