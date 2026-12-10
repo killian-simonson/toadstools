@@ -113,7 +113,7 @@ h1 {
 }
 
 .about-card {
-  max-width: 34rem;
+  max-width: 36rem;
 }
 
 .about-title {
@@ -125,23 +125,34 @@ h1 {
 }
 
 .about-lede {
-  margin: 0 0 14px;
+  margin: 0 0 22px;
   color: var(--muted);
   font-size: 1rem;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
-.about-body {
-  margin: 0 0 16px;
-  color: var(--ink);
-  font-size: 0.98rem;
-  line-height: 1.55;
-}
-
-.about-note {
+.about-modes {
   margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.about-mode dt {
+  margin: 0 0 4px;
+  font-family: var(--ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.about-mode dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 .rack-bar {
