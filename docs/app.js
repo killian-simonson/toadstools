@@ -234,6 +234,17 @@ function setStatusEl(el, kind, pendingLabel) {
 
 function setStemStatus(kind) {
   setStatusEl(els.stemStatus, kind, "ENTER TO SEARCH");
+  const clickable = kind === "valid";
+  els.stemStatus.classList.toggle("is-clickable", clickable);
+  if (clickable) {
+    els.stemStatus.setAttribute("role", "button");
+    els.stemStatus.tabIndex = 0;
+    els.stemStatus.setAttribute("aria-label", "Show definition for stem");
+  } else {
+    els.stemStatus.removeAttribute("role");
+    els.stemStatus.removeAttribute("tabindex");
+    els.stemStatus.removeAttribute("aria-label");
+  }
 }
 
 function clearCheckResultStyle() {
@@ -399,8 +410,33 @@ function maybeFocusTabInput(input) {
   placeCaretAtEndSoon(input);
 }
 
-function bindMobileCaretOnFocus(input) {
-  input.addEventListener("focus", () => placeCaretAtEndSoon(input));
+/** Clear the field on focus; run the same onChange path typing uses. */
+function bindClearValueOnFocus(input, onChange) {
+  input.addEventListener("focus", () => {
+    if (String(input.value || "").length > 0) {
+      input.value = "";
+      onChange();
+    }
+    placeCaretAtEndSoon(input);
+  });
+}
+
+function bindStemStatusDefinition() {
+  const openIfValid = () => {
+    if (!els.stemStatus.classList.contains("is-valid")) return;
+    const stem =
+      lastCheckedStem && nwlWordSet?.has(lastCheckedStem)
+        ? lastCheckedStem
+        : normalizeStem(els.stemInput.value);
+    if (!stem || !nwlWordSet?.has(stem)) return;
+    openDefModal(stem);
+  };
+  els.stemStatus.addEventListener("click", openIfValid);
+  els.stemStatus.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openIfValid();
+  });
 }
 
 function clearHookResults() {
@@ -694,9 +730,7 @@ async function boot() {
   els.tabAbout.addEventListener("click", () => setTab("about"));
   bindHookToggles();
   bindDefModal();
-  bindMobileCaretOnFocus(els.rackInput);
-  bindMobileCaretOnFocus(els.stemInput);
-  bindMobileCaretOnFocus(els.checkInput);
+  bindStemStatusDefinition();
   setResultsIdle(els.results, true);
   setResultsIdle(els.hookResults, true);
 
@@ -717,6 +751,9 @@ async function boot() {
     onChange: onCheckEdit,
     onEnter: submitCheck,
   });
+  bindClearValueOnFocus(els.rackInput, onRackEdit);
+  bindClearValueOnFocus(els.stemInput, onStemEdit);
+  bindClearValueOnFocus(els.checkInput, onCheckEdit);
 
   setStemStatus("pending");
   setCheckStatus("pending");

@@ -226,6 +226,17 @@ h1 {
   color: var(--status-valid);
 }
 
+.stem-status.is-valid.is-clickable {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.stem-status.is-valid.is-clickable:hover,
+.stem-status.is-valid.is-clickable:focus-visible {
+  color: color-mix(in srgb, var(--status-valid) 82%, var(--ink));
+}
+
 .stem-status.is-invalid {
   color: var(--status-invalid);
 }
