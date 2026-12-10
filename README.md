@@ -35,7 +35,7 @@ Or open `docs/index.html` only if your browser allows local `fetch` of JSON (man
 ## Features
 
 - **Check** — ≤15-letter NWL validity, collapsed lightly cleaned NWL definition
-- **Bingod** — 7-tile bingo finder (blanks, board letters)  
+- **Bingod** — 7-tile bingo finder (blanks; all distinct 8/9 board-letter placements)  
 - **Hooker** — front / back / front+back hooks  
 
 ## Word list note
