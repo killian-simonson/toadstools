@@ -142,7 +142,8 @@ export function sevenPlacement(word, fixedCounts, blanks) {
   };
 }
 
-export function eightBoardPlacement(word, fixedCounts, blanks) {
+/** All valid single-board-letter placements for an 8-letter bingo. */
+export function eightBoardPlacements(word, fixedCounts, blanks) {
   const w = String(word).toUpperCase();
   const candidates = [];
 
@@ -157,24 +158,27 @@ export function eightBoardPlacement(word, fixedCounts, blanks) {
     }
     const match = matchFixedAndBlanks(remaining.join(""), fixedCounts, blanks);
     if (!match) continue;
+    const blankPositions = match.blankPositions.map((ri) => indexMap[ri]);
     candidates.push({
       i,
       letter: w[i],
-      blankPositions: match.blankPositions.map((ri) => indexMap[ri]),
+      blankPositions,
+      boardPositions: [i],
+      display: formatWord(w, [i], blankPositions),
     });
   }
 
-  if (!candidates.length) return null;
-  candidates.sort((x, y) => x.i - y.i);
-  const best = candidates[0];
-  return {
-    ...best,
-    boardPositions: [best.i],
-    display: formatWord(w, [best.i], best.blankPositions),
-  };
+  candidates.sort((x, y) => x.i - y.i || x.display.localeCompare(y.display));
+  return candidates;
 }
 
-export function nineBoardPlacement(word, fixedCounts, blanks) {
+/** Preferred (leftmost) 8-letter placement, or null. */
+export function eightBoardPlacement(word, fixedCounts, blanks) {
+  return eightBoardPlacements(word, fixedCounts, blanks)[0] ?? null;
+}
+
+/** All valid two-board-letter placements for a 9-letter bingo. */
+export function nineBoardPlacements(word, fixedCounts, blanks) {
   const w = String(word).toUpperCase();
   const candidates = [];
 
@@ -191,26 +195,30 @@ export function nineBoardPlacement(word, fixedCounts, blanks) {
       const match = matchFixedAndBlanks(remaining.join(""), fixedCounts, blanks);
       if (!match) continue;
       const blankPositions = match.blankPositions.map((ri) => indexMap[ri]);
+      const gaps = j - i - 1;
       candidates.push({
         i,
         j,
         a: w[i],
         b: w[j],
-        gaps: j - i - 1,
+        gaps,
         blankPositions,
+        boardPositions: [i, j],
+        label: formatBoardPair(w[i], w[j], gaps),
+        display: formatWord(w, [i, j], blankPositions),
       });
     }
   }
 
-  if (!candidates.length) return null;
-  candidates.sort((x, y) => x.gaps - y.gaps || x.i - y.i || x.j - y.j);
-  const best = candidates[0];
-  return {
-    ...best,
-    boardPositions: [best.i, best.j],
-    label: formatBoardPair(best.a, best.b, best.gaps),
-    display: formatWord(w, [best.i, best.j], best.blankPositions),
-  };
+  candidates.sort(
+    (x, y) => x.gaps - y.gaps || x.i - y.i || x.j - y.j || x.display.localeCompare(y.display)
+  );
+  return candidates;
+}
+
+/** Preferred (tightest / leftmost) 9-letter placement, or null. */
+export function nineBoardPlacement(word, fixedCounts, blanks) {
+  return nineBoardPlacements(word, fixedCounts, blanks)[0] ?? null;
 }
 
 function lookup(index, length, sig) {
@@ -282,38 +290,48 @@ export function search(index, rack) {
 
   const eightMap = new Map();
   for (const word of candidateWordsWithExtras(index, 8, fixed, blanks, 1)) {
-    const place = eightBoardPlacement(word, fixedCounts, blanks);
-    if (!place) continue;
-    let group = eightMap.get(place.letter);
-    if (!group) {
-      group = { letter: place.letter, items: [] };
-      eightMap.set(place.letter, group);
+    for (const place of eightBoardPlacements(word, fixedCounts, blanks)) {
+      let group = eightMap.get(place.letter);
+      if (!group) {
+        group = { letter: place.letter, items: [], seen: new Set() };
+        eightMap.set(place.letter, group);
+      }
+      const key = `${word}|${place.display}`;
+      if (group.seen.has(key)) continue;
+      group.seen.add(key);
+      group.items.push({ word, display: place.display });
     }
-    group.items.push({ word, display: place.display });
   }
   const eightsByLetter = [...eightMap.values()]
     .map((g) => ({
       letter: g.letter,
-      items: g.items.sort((a, b) => a.word.localeCompare(b.word)),
+      items: g.items.sort(
+        (a, b) => a.word.localeCompare(b.word) || a.display.localeCompare(b.display)
+      ),
     }))
     .sort((a, b) => a.letter.localeCompare(b.letter));
 
   const nineMap = new Map();
   for (const word of candidateWordsWithExtras(index, 9, fixed, blanks, 2)) {
-    const place = nineBoardPlacement(word, fixedCounts, blanks);
-    if (!place) continue;
-    let group = nineMap.get(place.label);
-    if (!group) {
-      group = { label: place.label, gaps: place.gaps, items: [] };
-      nineMap.set(place.label, group);
+    for (const place of nineBoardPlacements(word, fixedCounts, blanks)) {
+      let group = nineMap.get(place.label);
+      if (!group) {
+        group = { label: place.label, gaps: place.gaps, items: [], seen: new Set() };
+        nineMap.set(place.label, group);
+      }
+      const key = `${word}|${place.display}`;
+      if (group.seen.has(key)) continue;
+      group.seen.add(key);
+      group.items.push({ word, display: place.display });
     }
-    group.items.push({ word, display: place.display });
   }
   const ninesByBoard = [...nineMap.values()]
     .map((g) => ({
       label: g.label,
       gaps: g.gaps,
-      items: g.items.sort((a, b) => a.word.localeCompare(b.word)),
+      items: g.items.sort(
+        (a, b) => a.word.localeCompare(b.word) || a.display.localeCompare(b.display)
+      ),
     }))
     .sort((a, b) => a.gaps - b.gaps || a.label.localeCompare(b.label));
 
