@@ -118,14 +118,6 @@ h1 {
   border-bottom-color: var(--accent);
 }
 
-.meta {
-  margin: 0;
-  color: var(--faint);
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
 .panel[hidden] {
   display: none !important;
 }
@@ -538,11 +530,6 @@ details.group > summary::-webkit-details-marker {
   .tab {
     padding: 6px 10px 7px;
     font-size: 0.78rem;
-  }
-
-  .meta {
-    font-size: 0.72rem;
-    max-width: 11rem;
   }
 
   .hook-toggle {

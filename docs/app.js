@@ -19,7 +19,6 @@ const els = {
   panelBingod: document.getElementById("panelBingod"),
   panelHooker: document.getElementById("panelHooker"),
   panelCheck: document.getElementById("panelCheck"),
-  indexMeta: document.getElementById("indexMeta"),
   rackInput: document.getElementById("rackInput"),
   rackCount: document.getElementById("rackCount"),
   results: document.getElementById("results"),
@@ -524,27 +523,6 @@ function setTab(tab) {
       setStemStatus("pending");
     }
   }
-  updateMeta();
-}
-
-function updateMeta() {
-  if (activeTab === "bingod") {
-    if (!bingoIndex) {
-      els.indexMeta.textContent = "Loading bingo index…";
-      return;
-    }
-    const count = [7, 8, 9].reduce((n, len) => {
-      const bucket = bingoIndex[String(len)] || {};
-      return n + Object.values(bucket).reduce((m, words) => m + words.length, 0);
-    }, 0);
-    els.indexMeta.textContent = `${count.toLocaleString()} bingo words · 7/8/9`;
-  } else if (!nwlWords) {
-    els.indexMeta.textContent = "Loading word list…";
-  } else if (activeTab === "hooker") {
-    els.indexMeta.textContent = `${nwlWords.length.toLocaleString()} words · hooks ≤15`;
-  } else {
-    els.indexMeta.textContent = `${nwlWords.length.toLocaleString()} words · check ≤15`;
-  }
 }
 
 async function boot() {
@@ -588,10 +566,8 @@ async function boot() {
     nwlWords = await wordsRes.json();
     nwlWordSet = new Set(nwlWords);
     nwlDefs = await defsRes.json();
-    updateMeta();
     els.checkInput.focus();
   } catch (err) {
-    els.indexMeta.textContent = "Index failed to load";
     console.error(err);
   }
 }
