@@ -233,6 +233,29 @@ h1 {
   width: min(100%, 420px);
   text-align: center;
   letter-spacing: 0.14em;
+  background: color-mix(in srgb, #fffdf8 88%, var(--bg));
+  transition: background 220ms ease, border-color 220ms ease;
+}
+
+/* Soften the Check field against the full-page VALID/INVALID wash. */
+body.check-valid .check-input {
+  background: color-mix(in srgb, #e7efe4 72%, #fffdf8);
+  border-color: color-mix(in srgb, var(--status-valid) 28%, var(--line));
+}
+
+body.check-invalid .check-input {
+  background: color-mix(in srgb, #f3e8e4 72%, #fffdf8);
+  border-color: color-mix(in srgb, var(--status-invalid) 28%, var(--line));
+}
+
+body.check-valid .check-input:focus {
+  outline-color: color-mix(in srgb, var(--status-valid) 45%, white);
+  border-color: color-mix(in srgb, var(--status-valid) 55%, var(--focus));
+}
+
+body.check-invalid .check-input:focus {
+  outline-color: color-mix(in srgb, var(--status-invalid) 45%, white);
+  border-color: color-mix(in srgb, var(--status-invalid) 55%, var(--focus));
 }
 
 .check-status {
@@ -316,7 +339,7 @@ h1 {
   gap: 18px;
 }
 
-/* Bingor / Hooker: gray empty shells until results appear. */
+/* Bingoes / Hook: gray empty shells until results appear. */
 .results.is-idle .section {
   opacity: 0.42;
   filter: grayscale(0.15);
