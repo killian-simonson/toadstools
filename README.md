@@ -1,4 +1,4 @@
-# Bingod-Public
+# Bingod
 
 Static web app for Scrabble-style study against a bundled **NWL2023** word list (Check / Bingod / Hooker).
 
@@ -8,7 +8,7 @@ No Node server is required to use the site. Open the files under `docs/` via any
 
 Expected URL (project site):
 
-`https://killian-simonson.github.io/Bingod-Public/`
+`https://killian-simonson.github.io/Bingod/`
 
 Enable Pages:
 
@@ -17,7 +17,7 @@ Enable Pages:
 3. Branch: **`main`** / folder: **`/docs`**
 4. Save, wait a minute, then open the URL above (hard-refresh if needed)
 
-The site uses **relative** asset paths so it works under `/Bingod-Public/`.
+The site uses **relative** asset paths so it works under `/Bingod/`.
 
 ## Local preview (optional)
 
@@ -53,4 +53,4 @@ In this public repo, rebuild scripts write to `docs/` (see `scripts/build_index.
 
 ## Privacy
 
-The original development copy remains private locally as `Bingod`. This **Bingod-Public** tree is meant for GitHub Pages publishing.
+The original development copy remains private locally as `Bingod`. This public **Bingod** GitHub repo is meant for GitHub Pages publishing.
