@@ -8,6 +8,9 @@
   --accent: #2f5d3a;
   --warn: #9a5b12;
   --focus: #3d6b48;
+  --status-pending: #8a9284;
+  --status-valid: #1b7a36;
+  --status-invalid: #c62828;
   --mono: "SF Mono", "Menlo", "Consolas", ui-monospace, monospace;
   --sans: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --ui: "Avenir Next", "Segoe UI", system-ui, sans-serif;
@@ -166,18 +169,31 @@ h1 {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
+  color: var(--status-pending);
 }
 
 .stem-status.is-pending {
-  color: var(--faint);
+  color: var(--status-pending);
 }
 
 .stem-status.is-valid {
-  color: var(--accent);
+  color: var(--status-valid);
 }
 
 .stem-status.is-invalid {
-  color: #a33a2f;
+  color: var(--status-invalid);
+}
+
+.check-status.is-pending {
+  color: var(--status-pending);
+}
+
+.check-status.is-valid {
+  color: var(--status-valid);
+}
+
+.check-status.is-invalid {
+  color: var(--status-invalid);
 }
 
 .check-stage {
