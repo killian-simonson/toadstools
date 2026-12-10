@@ -403,37 +403,161 @@ function bindMobileCaretOnFocus(input) {
   input.addEventListener("focus", () => placeCaretAtEndSoon(input));
 }
 
-/** Keep Check field from jumping when the mobile keyboard opens. */
+/**
+ * Keep mobile Check field glued to the layout viewport when the soft
+ * keyboard opens. Chrome Android/iOS will otherwise scrollIntoView the
+ * focused input and/or pan visualViewport; percentage layout also
+ * reflows if the stage height changes. Strategy:
+ * - fixed top under the header (pixel --check-core-top, not %)
+ * - freeze html/body scroll while focused
+ * - noop scrollIntoView during focus window
+ * - counteract visualViewport.offsetTop/Left via CSS vars
+ * Desktop (≥769px) keeps absolute 42% placement unchanged.
+ */
 function bindCheckKeyboardStable() {
   const input = els.checkInput;
   if (!input) return;
 
+  const root = document.documentElement;
+  let scrollIntoViewSaved = null;
+  let focusLockTimer = 0;
+
   const pinPageScroll = () => {
-    if (!isMobileLayout() || activeTab !== "check") return;
     window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
+    root.scrollTop = 0;
     document.body.scrollTop = 0;
   };
 
-  input.addEventListener("focus", () => {
-    placeCaretAtEndSoon(input);
-    pinPageScroll();
-    requestAnimationFrame(pinPageScroll);
-    setTimeout(pinPageScroll, 50);
-    setTimeout(pinPageScroll, 250);
-  });
+  const setVvComp = (x, y) => {
+    root.style.setProperty("--check-vv-x", `${x}px`);
+    root.style.setProperty("--check-vv-y", `${y}px`);
+  };
 
-  const vv = window.visualViewport;
-  if (!vv) return;
+  const clearVvComp = () => setVvComp(0, 0);
+
+  /** Measure only when the keyboard is not eating the viewport. */
+  const measureCheckCoreTop = () => {
+    if (!isMobileLayout()) {
+      root.style.removeProperty("--check-core-top");
+      clearVvComp();
+      return;
+    }
+    const vv = window.visualViewport;
+    // Skip while keyboard (or browser chrome) has shrunk the visual viewport.
+    if (vv && vv.height < window.innerHeight * 0.75) return;
+
+    pinPageScroll();
+    const header = document.querySelector(".header");
+    const headerBottom = header ? header.getBoundingClientRect().bottom : 72;
+    // Match prior mobile placement: ~21% down the remaining viewport.
+    const remain = Math.max(0, window.innerHeight - headerBottom);
+    const top = Math.round(headerBottom + remain * 0.21);
+    root.style.setProperty("--check-core-top", `${top}px`);
+  };
+
+  const syncVvCompensation = () => {
+    if (!isMobileLayout() || activeTab !== "check") {
+      clearVvComp();
+      return;
+    }
+    const vv = window.visualViewport;
+    if (!vv) return;
+    // Fixed elements track the visual viewport on WebKit; offset so the
+    // core stays at the same layout-viewport coordinates.
+    setVvComp(-vv.offsetLeft, -vv.offsetTop);
+  };
+
+  const muteScrollIntoView = () => {
+    if (scrollIntoViewSaved) return;
+    scrollIntoViewSaved = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function scrollIntoViewNoop() {};
+  };
+
+  const restoreScrollIntoView = () => {
+    if (!scrollIntoViewSaved) return;
+    Element.prototype.scrollIntoView = scrollIntoViewSaved;
+    scrollIntoViewSaved = null;
+  };
+
+  const lockPageForKeyboard = () => {
+    if (!isMobileLayout() || activeTab !== "check") return;
+    root.classList.add("check-kb-lock");
+    document.body.classList.add("check-kb-lock");
+    muteScrollIntoView();
+    pinPageScroll();
+    syncVvCompensation();
+  };
+
+  const unlockPageForKeyboard = () => {
+    root.classList.remove("check-kb-lock");
+    document.body.classList.remove("check-kb-lock");
+    restoreScrollIntoView();
+    clearVvComp();
+  };
+
+  const onFocus = () => {
+    placeCaretAtEndSoon(input);
+    lockPageForKeyboard();
+    requestAnimationFrame(() => {
+      pinPageScroll();
+      syncVvCompensation();
+    });
+    // Chrome often scrolls after focus asynchronously.
+    clearTimeout(focusLockTimer);
+    focusLockTimer = window.setTimeout(() => {
+      pinPageScroll();
+      syncVvCompensation();
+    }, 50);
+    window.setTimeout(() => {
+      pinPageScroll();
+      syncVvCompensation();
+    }, 300);
+  };
+
+  const onBlur = () => {
+    clearTimeout(focusLockTimer);
+    // Delay unlock so tap-to-another-control does not flash-scroll.
+    window.setTimeout(() => {
+      if (document.activeElement === input) return;
+      unlockPageForKeyboard();
+    }, 0);
+  };
 
   const onViewportChange = () => {
     if (!isMobileLayout() || activeTab !== "check") return;
-    if (document.activeElement !== input) return;
-    // iOS pans the layout viewport; pin scroll so absolute Check layout stays put.
-    pinPageScroll();
+    if (document.activeElement === input) {
+      pinPageScroll();
+      syncVvCompensation();
+    } else {
+      measureCheckCoreTop();
+    }
   };
-  vv.addEventListener("resize", onViewportChange);
-  vv.addEventListener("scroll", onViewportChange);
+
+  input.addEventListener("focus", onFocus);
+  input.addEventListener("blur", onBlur);
+
+  const vv = window.visualViewport;
+  if (vv) {
+    vv.addEventListener("resize", onViewportChange);
+    vv.addEventListener("scroll", onViewportChange);
+  }
+  window.addEventListener("resize", () => {
+    if (document.activeElement === input) {
+      pinPageScroll();
+      syncVvCompensation();
+    } else {
+      measureCheckCoreTop();
+    }
+  });
+  window.addEventListener("orientationchange", () => {
+    window.setTimeout(measureCheckCoreTop, 250);
+  });
+
+  // Expose for setTab so leaving Check clears lock / remounts top.
+  bindCheckKeyboardStable.measure = measureCheckCoreTop;
+  bindCheckKeyboardStable.unlock = unlockPageForKeyboard;
+
+  measureCheckCoreTop();
 }
 
 function clearHookResults() {
@@ -695,9 +819,17 @@ function setTab(tab) {
   els.panelHooker.hidden = tab !== "hooker";
   els.panelCheck.hidden = tab !== "check";
 
-  if (tab !== "check") clearCheckResultStyle();
+  if (tab !== "check") {
+    clearCheckResultStyle();
+    if (typeof bindCheckKeyboardStable.unlock === "function") {
+      bindCheckKeyboardStable.unlock();
+    }
+  }
 
   if (tab === "check") {
+    if (typeof bindCheckKeyboardStable.measure === "function") {
+      bindCheckKeyboardStable.measure();
+    }
     maybeFocusTabInput(els.checkInput);
     if (lastCheckedWord !== null && normalizeCheckWord(els.checkInput.value) === lastCheckedWord) {
       showCheckStatusForSubmitted(lastCheckedWord);

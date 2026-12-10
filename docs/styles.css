@@ -788,19 +788,47 @@ details.group > summary::-webkit-details-marker {
     margin-bottom: 0;
   }
 
-  /* Sit ~halfway between stage top and the desktop 42% spot. Stage
-     tracks the visual viewport height so the soft keyboard resizes
-     layout instead of scrolling the field away. */
+  /* Stage is a flow spacer only. Check core is fixed to the layout
+     viewport (see --check-core-top) so keyboard / visualViewport pans
+     cannot reflow its percentage position. */
   .check-stage {
-    min-height: calc(100dvh - 7.5rem);
     min-height: calc(100svh - 7.5rem);
   }
 
   .check-core {
-    top: 21%;
+    position: fixed;
+    left: 50%;
+    top: var(--check-core-top, 8.25rem);
+    right: auto;
+    bottom: auto;
+    width: min(calc(100vw - 40px), 420px);
+    transform: translate3d(
+      calc(-50% + var(--check-vv-x, 0px)),
+      var(--check-vv-y, 0px),
+      0
+    );
   }
 
   .check-def-slot {
-    top: calc(21% + 72px);
+    position: fixed;
+    left: 50%;
+    top: calc(var(--check-core-top, 8.25rem) + 4.75rem);
+    right: auto;
+    bottom: auto;
+    width: min(calc(100vw - 40px), 440px);
+    transform: translate3d(
+      calc(-50% + var(--check-vv-x, 0px)),
+      var(--check-vv-y, 0px),
+      0
+    );
+  }
+
+  /* While the Check field is focused, freeze document scroll so Chrome
+     cannot scroll-into-view the focused control. */
+  html.check-kb-lock,
+  body.check-kb-lock {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+    height: 100%;
   }
 }
