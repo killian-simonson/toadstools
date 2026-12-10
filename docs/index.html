@@ -164,6 +164,23 @@
       </main>
     </section>
   </div>
+
+  <div id="defModal" class="def-modal" hidden>
+    <div class="def-modal-backdrop" data-def-close tabindex="-1"></div>
+    <div
+      class="def-modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="defModalTitle"
+    >
+      <button type="button" class="def-modal-close" id="defModalClose" aria-label="Close">
+        ×
+      </button>
+      <h2 id="defModalTitle" class="def-modal-word"></h2>
+      <p id="defModalGloss" class="def-modal-gloss"></p>
+    </div>
+  </div>
+
   <script src="app.js" type="module"></script>
 </body>
 </html>

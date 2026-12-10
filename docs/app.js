@@ -44,6 +44,10 @@ const els = {
   checkStatus: document.getElementById("checkStatus"),
   checkDef: document.getElementById("checkDef"),
   checkDefText: document.getElementById("checkDefText"),
+  defModal: document.getElementById("defModal"),
+  defModalClose: document.getElementById("defModalClose"),
+  defModalTitle: document.getElementById("defModalTitle"),
+  defModalGloss: document.getElementById("defModalGloss"),
 };
 
 const MOBILE_MQ = window.matchMedia("(max-width: 768px)");
@@ -89,7 +93,15 @@ function wordList(items) {
   ul.className = "word-list";
   for (const item of items) {
     const li = document.createElement("li");
-    li.textContent = typeof item === "string" ? item : item.display;
+    const word = typeof item === "string" ? item : item.word;
+    const display = typeof item === "string" ? item : item.display;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "word-link";
+    btn.textContent = display;
+    btn.dataset.word = word;
+    btn.addEventListener("click", () => openDefModal(word));
+    li.appendChild(btn);
     ul.appendChild(li);
   }
   return ul;
@@ -256,6 +268,56 @@ function showCheckDefinition(word) {
   els.checkDef.hidden = false;
 }
 
+/** @type {Element | null} */
+let defModalReturnFocus = null;
+
+function isDefModalOpen() {
+  return Boolean(els.defModal && !els.defModal.hidden);
+}
+
+function openDefModal(rawWord) {
+  const word = String(rawWord || "").toUpperCase();
+  if (!word || !els.defModal) return;
+
+  defModalReturnFocus = document.activeElement instanceof Element ? document.activeElement : null;
+  els.defModalTitle.textContent = word;
+  const gloss = resolveDefinition(word, nwlDefs || {});
+  if (gloss) {
+    els.defModalGloss.textContent = gloss;
+    els.defModalGloss.classList.remove("is-missing");
+  } else {
+    els.defModalGloss.textContent = "No definition available.";
+    els.defModalGloss.classList.add("is-missing");
+  }
+
+  els.defModal.hidden = false;
+  document.body.classList.add("is-modal-open");
+  els.defModalClose.focus();
+}
+
+function closeDefModal() {
+  if (!els.defModal || els.defModal.hidden) return;
+  els.defModal.hidden = true;
+  document.body.classList.remove("is-modal-open");
+  const prev = defModalReturnFocus;
+  defModalReturnFocus = null;
+  if (prev && typeof prev.focus === "function" && document.contains(prev)) {
+    prev.focus({ preventScroll: true });
+  }
+}
+
+function bindDefModal() {
+  if (!els.defModal) return;
+  els.defModalClose.addEventListener("click", () => closeDefModal());
+  els.defModal.querySelector("[data-def-close]")?.addEventListener("click", () => closeDefModal());
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isDefModalOpen()) {
+      event.preventDefault();
+      closeDefModal();
+    }
+  });
+}
+
 /** On mobile, put the caret at the end of the field’s text. */
 function placeCaretAtEnd(input) {
   const len = String(input.value || "").length;
@@ -338,9 +400,12 @@ function renderHookColumn(container, rows, emptyMessage) {
     const label = document.createElement("span");
     label.className = "hook-label";
     label.textContent = row.label;
-    const word = document.createElement("span");
-    word.className = "hook-word";
+    const word = document.createElement("button");
+    word.type = "button";
+    word.className = "hook-word word-link";
     word.textContent = row.word;
+    word.dataset.word = row.word;
+    word.addEventListener("click", () => openDefModal(row.word));
     div.append(label, word);
     frag.appendChild(div);
   }
@@ -525,6 +590,7 @@ function bindLockInput(input, {
 }
 
 function setTab(tab) {
+  closeDefModal();
   activeTab = tab;
   els.tabBingor.classList.toggle("is-active", tab === "bingor");
   els.tabHooker.classList.toggle("is-active", tab === "hooker");
@@ -560,6 +626,7 @@ async function boot() {
   els.tabHooker.addEventListener("click", () => setTab("hooker"));
   els.tabCheck.addEventListener("click", () => setTab("check"));
   bindHookToggles();
+  bindDefModal();
   bindMobileCaretOnFocus(els.rackInput);
   bindMobileCaretOnFocus(els.stemInput);
   bindMobileCaretOnFocus(els.checkInput);
