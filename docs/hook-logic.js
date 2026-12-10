@@ -174,17 +174,17 @@ export function resolveDefinition(word, defs) {
  * @typedef {{ label: string, word: string, hookLen: number, frontLen?: number, backLen?: number }} HookRow
  */
 
-/** Cap Hook result length for short stems (1→≤4, 2→≤5); else ≤ WORD_MAX. */
+/** Cap Hook result length for short stems (1→≤4, 2→≤6); else ≤ WORD_MAX. */
 export function maxHookWordLength(stemLen) {
   if (stemLen === 1) return 4;
-  if (stemLen === 2) return 5;
+  if (stemLen === 2) return 6;
   return WORD_MAX;
 }
 
 /**
  * Find front / back / dual hooks for a stem against a word list.
  * Result words are longer than the stem and ≤15, except short stems:
- * length-1 stems only return words ≤4; length-2 stems only ≤5.
+ * length-1 stems only return words ≤4; length-2 stems only ≤6.
  * @param {string} stem
  * @param {string[]} words
  */
