@@ -298,8 +298,6 @@ function finishCloseDefModal() {
   defModalClosing = false;
   els.defModal.classList.remove("is-open", "is-closing");
   els.defModal.hidden = true;
-  document.body.classList.remove("is-modal-open");
-  document.documentElement.style.removeProperty("--modal-scrollbar-gap");
   const prev = defModalReturnFocus;
   defModalReturnFocus = null;
   if (prev && typeof prev.focus === "function" && document.contains(prev)) {

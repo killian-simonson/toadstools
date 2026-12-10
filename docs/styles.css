@@ -578,16 +578,6 @@ body.check-invalid .check-input:focus {
   color: var(--accent);
 }
 
-/* Compensate only when a classic scrollbar was present (gap measured in JS). */
-body.is-modal-open {
-  overflow: hidden;
-  padding-right: var(--modal-scrollbar-gap, 0px);
-  background:
-    linear-gradient(var(--modal-scrim), var(--modal-scrim))
-      right top / var(--modal-scrollbar-gap, 0px) 100% no-repeat,
-    var(--bg);
-}
-
 .def-modal {
   position: fixed;
   inset: 0;
