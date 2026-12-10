@@ -1,4 +1,4 @@
-/** Shared Bingod anagram / display logic (no DOM). */
+/** Shared Bingor anagram / display logic (no DOM). */
 
 export const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 

@@ -1,8 +1,8 @@
 {
-  "name": "bingod-public",
+  "name": "toadstools",
   "version": "1.0.0",
   "private": true,
-  "description": "Bingod static site for GitHub Pages (NWL23 study tools)",
+  "description": "Toad'sTools static site for GitHub Pages (NWL23 Check / Bingor / Hooker)",
   "type": "module",
   "scripts": {
     "rebuild-index": "python3 scripts/build_index.py",

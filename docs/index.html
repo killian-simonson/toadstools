@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bingod</title>
+  <title>Toad'sTools</title>
   <link rel="icon" href="favicon.png" type="image/png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -11,13 +11,13 @@
   <div class="app">
     <header class="header">
       <div>
-        <h1>Bingod</h1>
+        <h1>Toad'sTools</h1>
         <p class="tagline">NWL23</p>
       </div>
       <div class="header-right">
         <nav class="tabs" aria-label="Mode">
           <button type="button" class="tab is-active" data-tab="check" id="tabCheck">Check</button>
-          <button type="button" class="tab" data-tab="bingod" id="tabBingod">Bingod</button>
+          <button type="button" class="tab" data-tab="bingor" id="tabBingor">Bingor</button>
           <button type="button" class="tab" data-tab="hooker" id="tabHooker">Hooker</button>
         </nav>
       </div>
@@ -48,7 +48,7 @@
       </div>
     </section>
 
-    <section id="panelBingod" class="panel" hidden>
+    <section id="panelBingor" class="panel" hidden>
       <section class="rack-bar" aria-label="Rack entry">
         <input
           id="rackInput"
@@ -63,7 +63,7 @@
         <span id="rackCount" class="rack-count">0/7</span>
       </section>
 
-      <main id="results" class="results" hidden>
+      <main id="results" class="results is-idle" aria-live="polite">
         <section class="section section-sevens" aria-labelledby="sevensHeading">
           <div class="section-head">
             <h2 id="sevensHeading">7-letter bingoes</h2>
@@ -107,7 +107,7 @@
         <span id="stemStatus" class="stem-status is-pending" aria-live="polite">ENTER TO SEARCH</span>
       </section>
 
-      <main id="hookResults" class="results" hidden>
+      <main id="hookResults" class="results is-idle" aria-live="polite">
         <div class="columns columns-3">
           <section class="section hook-section is-open" aria-labelledby="frontHeading">
             <button

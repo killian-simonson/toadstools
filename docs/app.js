@@ -13,10 +13,10 @@ import {
 } from "./hook-logic.js";
 
 const els = {
-  tabBingod: document.getElementById("tabBingod"),
+  tabBingor: document.getElementById("tabBingor"),
   tabHooker: document.getElementById("tabHooker"),
   tabCheck: document.getElementById("tabCheck"),
-  panelBingod: document.getElementById("panelBingod"),
+  panelBingor: document.getElementById("panelBingor"),
   panelHooker: document.getElementById("panelHooker"),
   panelCheck: document.getElementById("panelCheck"),
   rackInput: document.getElementById("rackInput"),
@@ -72,8 +72,13 @@ let activeTab = "check";
 let lastCheckedStem = null;
 /** Last Check-tab word submitted with Enter. */
 let lastCheckedWord = null;
-/** Bingod currently showing results for a complete rack. */
+/** Bingor currently showing results for a complete rack. */
 let bingoResultsActive = false;
+
+function setResultsIdle(el, idle) {
+  el.classList.toggle("is-idle", idle);
+  el.hidden = false;
+}
 
 function hasNonEmptySelection(input) {
   return input.selectionStart !== input.selectionEnd;
@@ -140,7 +145,7 @@ function setCountClass(el, n, readyAt) {
 
 function clearBingoResults() {
   bingoResultsActive = false;
-  els.results.hidden = true;
+  setResultsIdle(els.results, true);
   els.sevensCount.textContent = "0";
   els.eightsCount.textContent = "0";
   els.ninesCount.textContent = "0";
@@ -187,10 +192,10 @@ function recomputeBingo() {
   );
 
   bingoResultsActive = true;
-  els.results.hidden = false;
+  setResultsIdle(els.results, false);
 }
 
-/** Wipe prior Bingod results on edit, then live-search if rack is ready. */
+/** Wipe prior Bingor results on edit, then live-search if rack is ready. */
 function onRackEdit() {
   if (bingoResultsActive) clearBingoResults();
   recomputeBingo();
@@ -282,7 +287,7 @@ function bindMobileCaretOnFocus(input) {
 }
 
 function clearHookResults() {
-  els.hookResults.hidden = true;
+  setResultsIdle(els.hookResults, true);
   els.frontCount.textContent = "0";
   els.backCount.textContent = "0";
   els.bothCount.textContent = "0";
@@ -406,7 +411,7 @@ function submitStem() {
   renderHookColumn(els.backBody, back, "No back hooks");
   renderHookColumn(els.bothBody, frontBack, "No front+back hooks");
 
-  els.hookResults.hidden = false;
+  setResultsIdle(els.hookResults, false);
   dismissMobileKeyboard(els.stemInput);
 }
 
@@ -521,10 +526,10 @@ function bindLockInput(input, {
 
 function setTab(tab) {
   activeTab = tab;
-  els.tabBingod.classList.toggle("is-active", tab === "bingod");
+  els.tabBingor.classList.toggle("is-active", tab === "bingor");
   els.tabHooker.classList.toggle("is-active", tab === "hooker");
   els.tabCheck.classList.toggle("is-active", tab === "check");
-  els.panelBingod.hidden = tab !== "bingod";
+  els.panelBingor.hidden = tab !== "bingor";
   els.panelHooker.hidden = tab !== "hooker";
   els.panelCheck.hidden = tab !== "check";
 
@@ -538,7 +543,7 @@ function setTab(tab) {
       setCheckStatus("pending");
       clearCheckDefinition();
     }
-  } else if (tab === "bingod") {
+  } else if (tab === "bingor") {
     maybeFocusTabInput(els.rackInput);
   } else {
     maybeFocusTabInput(els.stemInput);
@@ -551,13 +556,15 @@ function setTab(tab) {
 }
 
 async function boot() {
-  els.tabBingod.addEventListener("click", () => setTab("bingod"));
+  els.tabBingor.addEventListener("click", () => setTab("bingor"));
   els.tabHooker.addEventListener("click", () => setTab("hooker"));
   els.tabCheck.addEventListener("click", () => setTab("check"));
   bindHookToggles();
   bindMobileCaretOnFocus(els.rackInput);
   bindMobileCaretOnFocus(els.stemInput);
   bindMobileCaretOnFocus(els.checkInput);
+  setResultsIdle(els.results, true);
+  setResultsIdle(els.hookResults, true);
 
   bindLockInput(els.rackInput, {
     normalize: normalizeTyped,
