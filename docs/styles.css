@@ -803,4 +803,14 @@ details.group > summary::-webkit-details-marker {
   .hook-section:not(.is-open) .hook-toggle {
     margin-bottom: 0;
   }
+
+  /* Sit ~halfway between stage top and the desktop 42% spot so the
+     soft keyboard doesn't shove the field as hard. */
+  .check-core {
+    top: 21%;
+  }
+
+  .check-def-slot {
+    top: calc(21% + 72px);
+  }
 }
