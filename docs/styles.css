@@ -28,26 +28,8 @@ html, body {
 body {
   color: var(--ink);
   font-family: var(--ui);
-  background:
-    radial-gradient(1200px 500px at 10% -10%, #dfe8d4 0%, transparent 55%),
-    radial-gradient(900px 420px at 100% 0%, #e8dcc8 0%, transparent 50%),
-    var(--bg);
-  transition: background 220ms ease;
-}
-
-/* Check tab only — subtle aesthetic wash; cleared on edit / other tabs. */
-body.check-valid {
-  background:
-    radial-gradient(1200px 500px at 10% -10%, #c9dbc8 0%, transparent 55%),
-    radial-gradient(900px 420px at 100% 0%, #d5e2cf 0%, transparent 50%),
-    #e7efe4;
-}
-
-body.check-invalid {
-  background:
-    radial-gradient(1200px 500px at 10% -10%, #e8d4d0 0%, transparent 55%),
-    radial-gradient(900px 420px at 100% 0%, #e9d9d2 0%, transparent 50%),
-    #f3e8e4;
+  /* Flat neutral cream — no green/warm top radials (those read as “valid”). */
+  background: var(--bg);
 }
 
 .app {
@@ -62,6 +44,36 @@ body.check-invalid {
   gap: 16px;
   align-items: flex-end;
   margin-bottom: 22px;
+  /* Stay on the neutral body bg; never inherit Check result wash. */
+  position: relative;
+  z-index: 2;
+  background: var(--bg);
+}
+
+/*
+ * Check result wash lives on #panelCheck only (below header chrome).
+ * No default tint; applied after Enter via .check-valid / .check-invalid.
+ */
+#panelCheck.check-valid,
+#panelCheck.check-invalid {
+  margin-left: -20px;
+  margin-right: -20px;
+  padding-left: 20px;
+  padding-right: 20px;
+  border-radius: 0;
+  transition: background 220ms ease;
+}
+
+#panelCheck.check-valid {
+  background:
+    radial-gradient(900px 480px at 50% 35%, #d5e4d3 0%, transparent 70%),
+    #e7efe4;
+}
+
+#panelCheck.check-invalid {
+  background:
+    radial-gradient(900px 480px at 50% 35%, #ead9d5 0%, transparent 70%),
+    #f3e8e4;
 }
 
 h1 {

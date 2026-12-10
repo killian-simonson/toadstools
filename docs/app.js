@@ -218,11 +218,13 @@ function setStemStatus(kind) {
 
 function clearCheckBackground() {
   document.body.classList.remove("check-valid", "check-invalid");
+  els.panelCheck.classList.remove("check-valid", "check-invalid");
 }
 
 function applyCheckBackground(valid) {
   clearCheckBackground();
-  document.body.classList.add(valid ? "check-valid" : "check-invalid");
+  // Wash only the Check panel (below header); never tint body/top chrome.
+  els.panelCheck.classList.add(valid ? "check-valid" : "check-invalid");
 }
 
 function setCheckStatus(kind) {
