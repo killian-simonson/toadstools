@@ -403,13 +403,6 @@ function placeCaretAtEndSoon(input) {
   });
 }
 
-/** Focus a tab input unless mobile and the field already has content. */
-function maybeFocusTabInput(input) {
-  if (isMobileLayout() && String(input.value || "").length > 0) return;
-  input.focus();
-  placeCaretAtEndSoon(input);
-}
-
 /** Clear the field on focus; run the same onChange path typing uses. */
 function bindClearValueOnFocus(input, onChange) {
   input.addEventListener("focus", () => {
@@ -703,17 +696,13 @@ function setTab(tab) {
   if (tab !== "check") clearCheckResultStyle();
 
   if (tab === "check") {
-    maybeFocusTabInput(els.checkInput);
     if (lastCheckedWord !== null && normalizeCheckWord(els.checkInput.value) === lastCheckedWord) {
       showCheckStatusForSubmitted(lastCheckedWord);
     } else {
       setCheckStatus("pending");
       clearCheckDefinition();
     }
-  } else if (tab === "bingor") {
-    maybeFocusTabInput(els.rackInput);
   } else if (tab === "hooker") {
-    maybeFocusTabInput(els.stemInput);
     updateHookCapNote();
     if (lastCheckedStem !== null && normalizeStem(els.stemInput.value) === lastCheckedStem) {
       showStemStatusForSubmitted(lastCheckedStem);
@@ -772,8 +761,6 @@ async function boot() {
     nwlWords = await wordsRes.json();
     nwlWordSet = new Set(nwlWords);
     nwlDefs = await defsRes.json();
-    els.checkInput.focus();
-    placeCaretAtEndSoon(els.checkInput);
   } catch (err) {
     console.error(err);
   }
