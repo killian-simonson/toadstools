@@ -1,7 +1,11 @@
 import {
   normalizeTyped,
+  parseRack,
   validateRack,
   search,
+  searchAnagramLadder,
+  RACK_MAX,
+  BINGO_RACK_LEN,
 } from "./bingo-logic.js";
 import {
   normalizeStem,
@@ -16,20 +20,12 @@ const els = {
   tabBingor: document.getElementById("tabBingor"),
   tabHooker: document.getElementById("tabHooker"),
   tabCheck: document.getElementById("tabCheck"),
-  tabAbout: document.getElementById("tabAbout"),
   panelBingor: document.getElementById("panelBingor"),
   panelHooker: document.getElementById("panelHooker"),
   panelCheck: document.getElementById("panelCheck"),
-  panelAbout: document.getElementById("panelAbout"),
   rackInput: document.getElementById("rackInput"),
   rackCount: document.getElementById("rackCount"),
   results: document.getElementById("results"),
-  sevensBody: document.getElementById("sevensBody"),
-  eightsBody: document.getElementById("eightsBody"),
-  ninesBody: document.getElementById("ninesBody"),
-  sevensCount: document.getElementById("sevensCount"),
-  eightsCount: document.getElementById("eightsCount"),
-  ninesCount: document.getElementById("ninesCount"),
   stemInput: document.getElementById("stemInput"),
   stemStatus: document.getElementById("stemStatus"),
   hookCapNote: document.getElementById("hookCapNote"),
@@ -79,8 +75,10 @@ let activeTab = "check";
 let lastCheckedStem = null;
 /** Last Check-tab word submitted with Enter. */
 let lastCheckedWord = null;
-/** Bingor currently showing results for a complete rack. */
+/** Anagram tab currently showing results for a submitted rack. */
 let bingoResultsActive = false;
+/** Last Anagram rack submitted with Enter (null = never this session). */
+let lastSubmittedRack = null;
 
 function setResultsIdle(el, idle) {
   el.classList.toggle("is-idle", idle);
@@ -153,69 +151,193 @@ function renderGroups(container, groups, keyFn, itemsFn, emptyMessage, wideKey =
   }
 }
 
-function setCountClass(el, n, readyAt) {
-  el.classList.toggle("is-ready", n === readyAt);
-  el.classList.toggle("is-warn", n > 0 && n !== readyAt);
+function setCountClass(el, n) {
+  el.classList.toggle("is-ready", n >= 2);
+  el.classList.toggle("is-warn", n === 1);
+}
+
+function updateRackCount() {
+  const n = parseRack(els.rackInput.value).length;
+  els.rackCount.textContent = `${n}/${RACK_MAX}`;
+  setCountClass(els.rackCount, n);
 }
 
 function clearBingoResults() {
   bingoResultsActive = false;
   setResultsIdle(els.results, true);
-  els.sevensCount.textContent = "0";
-  els.eightsCount.textContent = "0";
-  els.ninesCount.textContent = "0";
-  els.sevensBody.replaceChildren();
-  els.eightsBody.replaceChildren();
-  els.ninesBody.replaceChildren();
+  els.results.replaceChildren();
 }
 
-function recomputeBingo() {
-  if (!bingoIndex) return;
+function setCollapseSectionOpen(section, open) {
+  section.classList.toggle("is-open", open);
+  const toggle = section.querySelector(".anagram-toggle, .hook-toggle");
+  if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+}
 
-  const v = validateRack(els.rackInput.value);
-  els.rackCount.textContent = `${v.rack.length}/7`;
-  setCountClass(els.rackCount, v.rack.length, 7);
+/**
+ * Build a results section. On mobile, collapsible (startOpen). On desktop,
+ * always expanded and not a toggle control.
+ */
+function createResultSection({ title, count, startOpen = true }) {
+  const section = document.createElement("section");
+  section.className = "section anagram-section";
+  const mobile = isMobileLayout();
+  section.classList.toggle("is-open", mobile ? !!startOpen : true);
 
-  if (!v.ok) {
-    clearBingoResults();
-    return;
+  const titleId = `anagramHeading-${Math.random().toString(36).slice(2, 9)}`;
+  const bodyId = `anagramBody-${Math.random().toString(36).slice(2, 9)}`;
+
+  let head;
+  if (mobile) {
+    head = document.createElement("button");
+    head.type = "button";
+    head.className = "section-head hook-toggle anagram-toggle";
+    head.setAttribute("aria-expanded", startOpen ? "true" : "false");
+    head.setAttribute("aria-controls", bodyId);
+    const label = document.createElement("span");
+    label.className = "hook-toggle-label";
+    const chevron = document.createElement("span");
+    chevron.className = "hook-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    chevron.textContent = "›";
+    const h2 = document.createElement("h2");
+    h2.id = titleId;
+    h2.textContent = title;
+    label.append(chevron, h2);
+    const countEl = document.createElement("span");
+    countEl.className = "count";
+    countEl.textContent = String(count);
+    head.append(label, countEl);
+  } else {
+    head = document.createElement("div");
+    head.className = "section-head";
+    const h2 = document.createElement("h2");
+    h2.id = titleId;
+    h2.textContent = title;
+    const countEl = document.createElement("span");
+    countEl.className = "count";
+    countEl.textContent = String(count);
+    head.append(h2, countEl);
   }
 
-  const result = search(bingoIndex, v.rack);
+  const body = document.createElement("div");
+  body.id = bodyId;
+  body.className = "section-body";
+  section.setAttribute("aria-labelledby", titleId);
+  section.append(head, body);
+  return { section, body };
+}
+
+function renderClassicBingo(result) {
+  const frag = document.createDocumentFragment();
+  const open = !isMobileLayout();
+
+  const seven = createResultSection({
+    title: "7-letter bingoes",
+    count: result.sevens.length,
+    startOpen: open,
+  });
+  renderWordBlock(seven.body, result.sevens, "No 7-letter bingoes");
+  frag.appendChild(seven.section);
+
+  const columns = document.createElement("div");
+  columns.className = "columns";
+
   const eightTotal = result.eightsByLetter.reduce((n, g) => n + g.items.length, 0);
-  const nineTotal = result.ninesByBoard.reduce((n, g) => n + g.items.length, 0);
-
-  els.sevensCount.textContent = String(result.sevens.length);
-  els.eightsCount.textContent = String(eightTotal);
-  els.ninesCount.textContent = String(nineTotal);
-
-  renderWordBlock(els.sevensBody, result.sevens, "No 7-letter bingoes");
+  const eight = createResultSection({
+    title: "8-letter bingoes",
+    count: eightTotal,
+    startOpen: open,
+  });
   renderGroups(
-    els.eightsBody,
+    eight.body,
     result.eightsByLetter,
     (g) => g.letter,
     (g) => g.items,
     "No 8-letter bingoes"
   );
+  columns.appendChild(eight.section);
+
+  const nineTotal = result.ninesByBoard.reduce((n, g) => n + g.items.length, 0);
+  const nine = createResultSection({
+    title: "9-letter bingoes",
+    count: nineTotal,
+    startOpen: open,
+  });
   renderGroups(
-    els.ninesBody,
+    nine.body,
     result.ninesByBoard,
     (g) => g.label,
     (g) => g.items,
     "No 9-letter bingoes",
     true
   );
+  columns.appendChild(nine.section);
+  frag.appendChild(columns);
+
+  els.results.replaceChildren(frag);
+}
+
+function renderAnagramLadder(sections) {
+  const frag = document.createDocumentFragment();
+  const open = !isMobileLayout();
+  for (const block of sections) {
+    const { section, body } = createResultSection({
+      title: `${block.length}-letter`,
+      count: block.words.length,
+      startOpen: open,
+    });
+    renderWordBlock(
+      body,
+      block.words,
+      `No ${block.length}-letter words`
+    );
+    frag.appendChild(section);
+  }
+  els.results.replaceChildren(frag);
+}
+
+function submitAnagram() {
+  if (!bingoIndex || !nwlWords) return;
+
+  const rack = parseRack(normalizeTyped(els.rackInput.value));
+  els.rackInput.value = rack.text;
+  updateRackCount();
+  lastSubmittedRack = rack.text;
+
+  if (rack.length < 2) {
+    clearBingoResults();
+    dismissMobileKeyboard(els.rackInput);
+    return;
+  }
+
+  if (rack.length === BINGO_RACK_LEN) {
+    const v = validateRack(rack.text);
+    const result = search(bingoIndex, v.rack);
+    renderClassicBingo(result);
+  } else {
+    renderAnagramLadder(searchAnagramLadder(nwlWords, rack));
+  }
 
   bingoResultsActive = true;
   setResultsIdle(els.results, false);
+  dismissMobileKeyboard(els.rackInput);
 }
 
-/** Wipe prior Bingor results on edit, then live-search if rack is ready. */
+/** Wipe prior Anagram results on edit; search runs on Enter only. */
 function onRackEdit() {
-  if (bingoResultsActive) clearBingoResults();
-  recomputeBingo();
-  const v = validateRack(els.rackInput.value);
-  if (v.rack.length === 7) dismissMobileKeyboard(els.rackInput);
+  normalizeTypedField();
+  updateRackCount();
+  if (lastSubmittedRack !== null) {
+    lastSubmittedRack = null;
+    clearBingoResults();
+  }
+}
+
+function normalizeTypedField() {
+  const next = normalizeTyped(els.rackInput.value);
+  if (next !== els.rackInput.value) els.rackInput.value = next;
+  return next;
 }
 
 function setStatusEl(el, kind, pendingLabel) {
@@ -569,6 +691,12 @@ function submitStem() {
   renderHookColumn(els.bothBody, frontBack, "No dual hooks");
 
   setResultsIdle(els.hookResults, false);
+  if (isMobileLayout()) {
+    for (const toggle of [els.frontToggle, els.backToggle, els.bothToggle]) {
+      const section = toggle?.closest(".hook-section");
+      if (section) setHookSectionOpen(section, false);
+    }
+  }
   dismissMobileKeyboard(els.stemInput);
 }
 
@@ -603,6 +731,17 @@ function bindHookToggles() {
       setHookSectionOpen(section, !section.classList.contains("is-open"));
     });
   }
+}
+
+function bindAnagramToggles() {
+  els.results.addEventListener("click", (event) => {
+    if (!isMobileLayout()) return;
+    const toggle = event.target.closest(".anagram-toggle");
+    if (!toggle || !els.results.contains(toggle)) return;
+    const section = toggle.closest(".anagram-section");
+    if (!section) return;
+    setCollapseSectionOpen(section, !section.classList.contains("is-open"));
+  });
 }
 
 function bindLockInput(input, {
@@ -687,11 +826,9 @@ function setTab(tab) {
   els.tabBingor.classList.toggle("is-active", tab === "bingor");
   els.tabHooker.classList.toggle("is-active", tab === "hooker");
   els.tabCheck.classList.toggle("is-active", tab === "check");
-  els.tabAbout.classList.toggle("is-active", tab === "about");
   els.panelBingor.hidden = tab !== "bingor";
   els.panelHooker.hidden = tab !== "hooker";
   els.panelCheck.hidden = tab !== "check";
-  els.panelAbout.hidden = tab !== "about";
 
   if (tab !== "check") clearCheckResultStyle();
 
@@ -716,17 +853,19 @@ async function boot() {
   els.tabBingor.addEventListener("click", () => setTab("bingor"));
   els.tabHooker.addEventListener("click", () => setTab("hooker"));
   els.tabCheck.addEventListener("click", () => setTab("check"));
-  els.tabAbout.addEventListener("click", () => setTab("about"));
   bindHookToggles();
+  bindAnagramToggles();
   bindDefModal();
   bindStemStatusDefinition();
   setResultsIdle(els.results, true);
   setResultsIdle(els.hookResults, true);
+  updateRackCount();
 
   bindLockInput(els.rackInput, {
     normalize: normalizeTyped,
-    maxLen: 7,
+    maxLen: RACK_MAX,
     onChange: onRackEdit,
+    onEnter: submitAnagram,
   });
   bindLockInput(els.stemInput, {
     normalize: normalizeStem,

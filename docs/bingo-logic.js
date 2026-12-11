@@ -1,6 +1,10 @@
-/** Shared Bingor anagram / display logic (no DOM). */
+/** Shared Anagram / bingo display logic (no DOM). */
 
 export const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+/** Max letters (A–Z / `?`) accepted in the Anagram field. */
+export const RACK_MAX = 15;
+/** Classic Scrabble bingo rack size (keeps 7/8/9 board-letter search). */
+export const BINGO_RACK_LEN = 7;
 
 export function signature(letters) {
   return Array.from(String(letters).toUpperCase()).sort().join("");
@@ -15,12 +19,12 @@ export function letterCounts(letters) {
   return counts;
 }
 
-/** Normalize rack: A–Z and up to two `?`, max 7 chars. Extra `?` ignored. */
+/** Normalize rack: A–Z and up to two `?`, max RACK_MAX chars. Extra `?` ignored. */
 export function normalizeTyped(value) {
   let out = "";
   let blanks = 0;
   for (const raw of String(value).toUpperCase()) {
-    if (out.length >= 7) break;
+    if (out.length >= RACK_MAX) break;
     if (raw >= "A" && raw <= "Z") {
       out += raw;
     } else if (raw === "?") {
@@ -44,12 +48,64 @@ export function parseRack(raw) {
   return { text, fixed, blanks, length: text.length };
 }
 
+/** True when rack length is exactly 7 (classic bingo mode). */
 export function validateRack(raw) {
   const rack = parseRack(raw);
   if (!rack.length) return { ok: false, kind: "empty", rack };
-  if (rack.length < 7) return { ok: false, kind: "short", rack };
-  if (rack.length > 7) return { ok: false, kind: "long", rack };
+  if (rack.length < BINGO_RACK_LEN) return { ok: false, kind: "short", rack };
+  if (rack.length > BINGO_RACK_LEN) return { ok: false, kind: "long", rack };
   return { ok: true, kind: "ready", rack };
+}
+
+/** Word formable from rack letters/blanks without requiring full consumption. */
+export function isFormable(word, fixedCounts, blanks) {
+  const counts = { ...fixedCounts };
+  let blanksLeft = blanks;
+  for (const ch of String(word).toUpperCase()) {
+    if ((counts[ch] || 0) > 0) counts[ch]--;
+    else if (blanksLeft > 0) blanksLeft--;
+    else return false;
+  }
+  return true;
+}
+
+/**
+ * Anagram ladder for rack length N ≠ 7: exact anagrams of size N, then
+ * subanagrams N-1 … 2, each list alphabetically sorted.
+ * @param {string[]} words
+ * @param {{ fixed: string, blanks: number, length: number }} rack
+ * @returns {{ length: number, words: string[] }[]}
+ */
+export function searchAnagramLadder(words, rack) {
+  const rackLen = rack.length;
+  /** @type {{ length: number, words: string[] }[]} */
+  const sections = [];
+  if (rackLen < 2) return sections;
+
+  const fixedCounts = letterCounts(rack.fixed);
+  const { blanks } = rack;
+  /** @type {Record<number, string[]>} */
+  const byLen = Object.create(null);
+  for (let L = rackLen; L >= 2; L--) byLen[L] = [];
+
+  for (const raw of words) {
+    const word = String(raw).toUpperCase();
+    const L = word.length;
+    if (L < 2 || L > rackLen) continue;
+    if (L === rackLen) {
+      if (matchFixedAndBlanks(word, fixedCounts, blanks)) byLen[L].push(word);
+    } else if (isFormable(word, fixedCounts, blanks)) {
+      byLen[L].push(word);
+    }
+  }
+
+  for (let L = rackLen; L >= 2; L--) {
+    sections.push({
+      length: L,
+      words: byLen[L].sort((a, b) => a.localeCompare(b)),
+    });
+  }
+  return sections;
 }
 
 /**

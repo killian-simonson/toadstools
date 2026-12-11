@@ -1,6 +1,6 @@
 # Toad'sTools
 
-Static web app for Scrabble-style study against a bundled **NWL2023** word list (Check / Hook / Bingo).
+Static web app for Scrabble-style study against a bundled **NWL2023** word list (Check / Hook / Anagram).
 
 No Node server is required to use the site. Open the files under `docs/` via any static host (or GitHub Pages).
 
@@ -36,10 +36,9 @@ Or: `npm run preview` from the repo root.
 
 - **Check** — ≤15-letter NWL validity, collapsed lightly cleaned NWL definition; green/red input text & border after Enter (default tab)  
 - **Hook** — front / back / dual hooks  
-- **Bingo** — 7-tile bingo finder (blanks; all distinct 8/9 board-letter placements)
-- **About** — short Toad'sTools / NWL23 note  
+- **Anagram** — ≤15 letters on Enter; length 7 keeps classic 7/8/9 bingo search, other lengths show anagram/subanagram ladder  
 
-Hook and Bingo gray out empty result boxes until results appear.
+Hook and Anagram gray out empty result boxes until results appear.
 
 ## Word list note
 

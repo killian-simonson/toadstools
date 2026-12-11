@@ -6,7 +6,7 @@
   <title>Toad'sTools</title>
   <link rel="icon" href="favicon.png" type="image/png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=no-autofocus-1" />
+  <link rel="stylesheet" href="styles.css?v=anagram-1" />
 </head>
 <body>
   <div class="app">
@@ -19,8 +19,7 @@
         <nav class="tabs" aria-label="Mode">
           <button type="button" class="tab is-active" data-tab="check" id="tabCheck">Check</button>
           <button type="button" class="tab" data-tab="hooker" id="tabHooker">Hook</button>
-          <button type="button" class="tab" data-tab="bingor" id="tabBingor">Bingo</button>
-          <button type="button" class="tab" data-tab="about" id="tabAbout">About</button>
+          <button type="button" class="tab" data-tab="bingor" id="tabBingor">Anagram</button>
         </nav>
       </div>
     </header>
@@ -50,47 +49,21 @@
     </section>
 
     <section id="panelBingor" class="panel" hidden>
-      <section class="rack-bar" aria-label="Rack entry">
+      <section class="rack-bar" aria-label="Letter entry">
         <input
           id="rackInput"
           class="rack-input"
           type="text"
-          maxlength="7"
+          maxlength="15"
           autocomplete="off"
           autocapitalize="characters"
           spellcheck="false"
-          placeholder="RACK"
+          placeholder="LETTERS"
         />
-        <span id="rackCount" class="rack-count">0/7</span>
+        <span id="rackCount" class="rack-count">0/15</span>
       </section>
 
-      <main id="results" class="results is-idle" aria-live="polite">
-        <section class="section section-sevens" aria-labelledby="sevensHeading">
-          <div class="section-head">
-            <h2 id="sevensHeading">7-letter bingoes</h2>
-            <span id="sevensCount" class="count">0</span>
-          </div>
-          <div id="sevensBody" class="section-body"></div>
-        </section>
-
-        <div class="columns">
-          <section class="section section-eights" aria-labelledby="eightsHeading">
-            <div class="section-head">
-              <h2 id="eightsHeading">8-letter bingoes</h2>
-              <span id="eightsCount" class="count">0</span>
-            </div>
-            <div id="eightsBody" class="section-body"></div>
-          </section>
-
-          <section class="section section-nines" aria-labelledby="ninesHeading">
-            <div class="section-head">
-              <h2 id="ninesHeading">9-letter bingoes</h2>
-              <span id="ninesCount" class="count">0</span>
-            </div>
-            <div id="ninesBody" class="section-body"></div>
-          </section>
-        </div>
-      </main>
+      <main id="results" class="results is-idle" aria-live="polite"></main>
     </section>
 
     <section id="panelHooker" class="panel" hidden>
@@ -168,30 +141,6 @@
       </main>
     </section>
 
-    <section id="panelAbout" class="panel about-panel" hidden>
-      <div class="about-card">
-        <h2 class="about-title">About the Tools</h2>
-        <p class="about-lede">
-           Toad'sTools is a small but useful (much like Toad!) collection of Scrabble resources, covering
-           word validity, hooks, and bingoes.
-        </p>
-
-        <dl class="about-modes">
-          <div class="about-mode">
-            <dt>Check</dt>
-            <dd>Type a word and hit Enter to see if it’s in NWL23. Includes an optional definition, hidden by default.</dd>
-          </div>
-          <div class="about-mode">
-            <dt>Hook</dt>
-            <dd>Type a stem and hit Enter to view its front, back, and dual hooks.</dd>
-          </div>
-          <div class="about-mode">
-            <dt>Bingo</dt>
-            <dd>Load a seven-tile rack (blanks [?] allowed) to view its possible 7-, 8-, and 9-letter bingoes.</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
   </div>
 
   <div id="defModal" class="def-modal" hidden>
@@ -210,6 +159,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=no-autofocus-1" type="module"></script>
+  <script src="app.js?v=anagram-1" type="module"></script>
 </body>
 </html>
