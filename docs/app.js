@@ -24,7 +24,6 @@ const els = {
   panelHooker: document.getElementById("panelHooker"),
   panelCheck: document.getElementById("panelCheck"),
   rackInput: document.getElementById("rackInput"),
-  rackCount: document.getElementById("rackCount"),
   results: document.getElementById("results"),
   stemInput: document.getElementById("stemInput"),
   stemStatus: document.getElementById("stemStatus"),
@@ -151,17 +150,6 @@ function renderGroups(container, groups, keyFn, itemsFn, emptyMessage, wideKey =
   }
 }
 
-function setCountClass(el, n) {
-  el.classList.toggle("is-ready", n >= 2);
-  el.classList.toggle("is-warn", n === 1);
-}
-
-function updateRackCount() {
-  const n = parseRack(els.rackInput.value).length;
-  els.rackCount.textContent = `${n}/${RACK_MAX}`;
-  setCountClass(els.rackCount, n);
-}
-
 function clearBingoResults() {
   bingoResultsActive = false;
   setResultsIdle(els.results, true);
@@ -279,19 +267,24 @@ function renderClassicBingo(result) {
 }
 
 function renderAnagramLadder(sections) {
+  const nonempty = sections.filter((block) => block.words.length > 0);
+  if (!nonempty.length) {
+    const p = document.createElement("p");
+    p.className = "muted-line anagram-empty";
+    p.textContent = "No valid anagrams.";
+    els.results.replaceChildren(p);
+    return;
+  }
+
   const frag = document.createDocumentFragment();
   const open = !isMobileLayout();
-  for (const block of sections) {
+  for (const block of nonempty) {
     const { section, body } = createResultSection({
       title: `${block.length}-letter`,
       count: block.words.length,
       startOpen: open,
     });
-    renderWordBlock(
-      body,
-      block.words,
-      `No ${block.length}-letter words`
-    );
+    renderWordBlock(body, block.words, `No ${block.length}-letter words`);
     frag.appendChild(section);
   }
   els.results.replaceChildren(frag);
@@ -302,7 +295,6 @@ function submitAnagram() {
 
   const rack = parseRack(normalizeTyped(els.rackInput.value));
   els.rackInput.value = rack.text;
-  updateRackCount();
   lastSubmittedRack = rack.text;
 
   if (rack.length < 2) {
@@ -327,7 +319,6 @@ function submitAnagram() {
 /** Wipe prior Anagram results on edit; search runs on Enter only. */
 function onRackEdit() {
   normalizeTypedField();
-  updateRackCount();
   if (lastSubmittedRack !== null) {
     lastSubmittedRack = null;
     clearBingoResults();
@@ -859,7 +850,6 @@ async function boot() {
   bindStemStatusDefinition();
   setResultsIdle(els.results, true);
   setResultsIdle(els.hookResults, true);
-  updateRackCount();
 
   bindLockInput(els.rackInput, {
     normalize: normalizeTyped,

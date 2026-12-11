@@ -705,6 +705,10 @@ body.check-invalid .check-input:focus {
   margin: 0;
 }
 
+.anagram-empty {
+  font-style: italic;
+}
+
 details.group {
   border-top: 1px solid var(--line);
 }
