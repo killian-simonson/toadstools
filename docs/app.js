@@ -169,44 +169,31 @@ function setCollapseSectionOpen(section, open) {
 function createResultSection({ title, count, startOpen = true }) {
   const section = document.createElement("section");
   section.className = "section anagram-section";
-  const mobile = isMobileLayout();
-  section.classList.toggle("is-open", mobile ? !!startOpen : true);
+  const open = !!startOpen;
+  section.classList.toggle("is-open", open);
 
   const titleId = `anagramHeading-${Math.random().toString(36).slice(2, 9)}`;
   const bodyId = `anagramBody-${Math.random().toString(36).slice(2, 9)}`;
 
-  let head;
-  if (mobile) {
-    head = document.createElement("button");
-    head.type = "button";
-    head.className = "section-head hook-toggle anagram-toggle";
-    head.setAttribute("aria-expanded", startOpen ? "true" : "false");
-    head.setAttribute("aria-controls", bodyId);
-    const label = document.createElement("span");
-    label.className = "hook-toggle-label";
-    const chevron = document.createElement("span");
-    chevron.className = "hook-chevron";
-    chevron.setAttribute("aria-hidden", "true");
-    chevron.textContent = "›";
-    const h2 = document.createElement("h2");
-    h2.id = titleId;
-    h2.textContent = title;
-    label.append(chevron, h2);
-    const countEl = document.createElement("span");
-    countEl.className = "count";
-    countEl.textContent = String(count);
-    head.append(label, countEl);
-  } else {
-    head = document.createElement("div");
-    head.className = "section-head";
-    const h2 = document.createElement("h2");
-    h2.id = titleId;
-    h2.textContent = title;
-    const countEl = document.createElement("span");
-    countEl.className = "count";
-    countEl.textContent = String(count);
-    head.append(h2, countEl);
-  }
+  const head = document.createElement("button");
+  head.type = "button";
+  head.className = "section-head hook-toggle anagram-toggle";
+  head.setAttribute("aria-expanded", open ? "true" : "false");
+  head.setAttribute("aria-controls", bodyId);
+  const label = document.createElement("span");
+  label.className = "hook-toggle-label";
+  const chevron = document.createElement("span");
+  chevron.className = "hook-chevron";
+  chevron.setAttribute("aria-hidden", "true");
+  chevron.textContent = "›";
+  const h2 = document.createElement("h2");
+  h2.id = titleId;
+  h2.textContent = title;
+  label.append(chevron, h2);
+  const countEl = document.createElement("span");
+  countEl.className = "count";
+  countEl.textContent = String(count);
+  head.append(label, countEl);
 
   const body = document.createElement("div");
   body.id = bodyId;
@@ -694,10 +681,11 @@ function submitStem() {
   renderHookColumn(els.bothBody, frontBack, "No dual hooks");
 
   setResultsIdle(els.hookResults, false);
-  if (isMobileLayout()) {
+  {
+    const open = !isMobileLayout();
     for (const toggle of [els.frontToggle, els.backToggle, els.bothToggle]) {
       const section = toggle?.closest(".hook-section");
-      if (section) setHookSectionOpen(section, false);
+      if (section) setHookSectionOpen(section, open);
     }
   }
   dismissMobileKeyboard(els.stemInput);
@@ -728,7 +716,6 @@ function bindHookToggles() {
   for (const toggle of [els.frontToggle, els.backToggle, els.bothToggle]) {
     if (!toggle) continue;
     toggle.addEventListener("click", () => {
-      if (!isMobileLayout()) return;
       const section = toggle.closest(".hook-section");
       if (!section) return;
       setHookSectionOpen(section, !section.classList.contains("is-open"));
@@ -738,7 +725,6 @@ function bindHookToggles() {
 
 function bindAnagramToggles() {
   els.results.addEventListener("click", (event) => {
-    if (!isMobileLayout()) return;
     const toggle = event.target.closest(".anagram-toggle");
     if (!toggle || !els.results.contains(toggle)) return;
     const section = toggle.closest(".anagram-section");

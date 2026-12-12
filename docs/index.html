@@ -6,7 +6,7 @@
   <title>Toad'sTools</title>
   <link rel="icon" href="favicon.png" type="image/png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=anagram-7ladder-1" />
+  <link rel="stylesheet" href="styles.css?v=collapse-all-1" />
 </head>
 <body>
   <div class="app">
@@ -103,12 +103,12 @@
             <div id="frontBody" class="section-body hook-list"></div>
           </section>
 
-          <section class="section hook-section" aria-labelledby="backHeading">
+          <section class="section hook-section is-open" aria-labelledby="backHeading">
             <button
               type="button"
               class="section-head hook-toggle"
               id="backToggle"
-              aria-expanded="false"
+              aria-expanded="true"
               aria-controls="backBody"
             >
               <span class="hook-toggle-label">
@@ -120,12 +120,12 @@
             <div id="backBody" class="section-body hook-list"></div>
           </section>
 
-          <section class="section hook-section" aria-labelledby="bothHeading">
+          <section class="section hook-section is-open" aria-labelledby="bothHeading">
             <button
               type="button"
               class="section-head hook-toggle"
               id="bothToggle"
-              aria-expanded="false"
+              aria-expanded="true"
               aria-controls="bothBody"
             >
               <span class="hook-toggle-label">
@@ -158,6 +158,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=anagram-7ladder-1" type="module"></script>
+  <script src="app.js?v=collapse-all-1" type="module"></script>
 </body>
 </html>

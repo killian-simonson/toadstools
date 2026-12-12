@@ -382,17 +382,22 @@ body.check-invalid .check-input:focus {
   display: none !important;
 }
 
-.hook-toggle {
+.hook-toggle,
+.anagram-toggle {
   appearance: none;
   border: none;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
-  cursor: default;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   padding: 0 0 8px;
   margin: 0 0 8px;
   border-bottom: 1px solid var(--line);
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .hook-toggle-label {
@@ -403,7 +408,7 @@ body.check-invalid .check-input:focus {
 }
 
 .hook-chevron {
-  display: none;
+  display: inline-block;
   transition: transform 120ms ease;
   font-size: 0.95rem;
   line-height: 1;
@@ -413,6 +418,16 @@ body.check-invalid .check-input:focus {
 .hook-section.is-open .hook-chevron,
 .anagram-section.is-open .hook-chevron {
   transform: rotate(90deg);
+}
+
+.hook-section:not(.is-open) .section-body,
+.anagram-section:not(.is-open) .section-body {
+  display: none !important;
+}
+
+.hook-section:not(.is-open) .hook-toggle,
+.anagram-section:not(.is-open) .anagram-toggle {
+  margin-bottom: 0;
 }
 
 .hook-list {
@@ -792,24 +807,4 @@ details.group > summary::-webkit-details-marker {
     font-size: 0.78rem;
   }
 
-  .hook-toggle,
-  .anagram-toggle {
-    cursor: pointer;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .hook-chevron {
-    display: inline-block;
-  }
-
-  .hook-section:not(.is-open) .section-body,
-  .anagram-section:not(.is-open) .section-body {
-    display: none !important;
-  }
-
-  .hook-section:not(.is-open) .hook-toggle,
-  .anagram-section:not(.is-open) .anagram-toggle {
-    margin-bottom: 0;
-  }
 }
