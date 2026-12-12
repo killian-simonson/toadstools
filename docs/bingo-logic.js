@@ -57,34 +57,52 @@ export function validateRack(raw) {
   return { ok: true, kind: "ready", rack };
 }
 
-/** Word formable from rack letters/blanks without requiring full consumption. */
-export function isFormable(word, fixedCounts, blanks) {
+/**
+ * Match a (sub)anagram without requiring full rack consumption.
+ * Fixed tiles preferred; unmatched letters are blank fills.
+ * @returns {{ blankPositions: number[] } | null}
+ */
+export function matchFormableBlanks(letters, fixedCounts, blanks) {
   const counts = { ...fixedCounts };
   let blanksLeft = blanks;
-  for (const ch of String(word).toUpperCase()) {
-    if ((counts[ch] || 0) > 0) counts[ch]--;
-    else if (blanksLeft > 0) blanksLeft--;
-    else return false;
+  const blankPositions = [];
+  const upper = String(letters).toUpperCase();
+  for (let i = 0; i < upper.length; i++) {
+    const ch = upper[i];
+    if ((counts[ch] || 0) > 0) {
+      counts[ch]--;
+    } else if (blanksLeft > 0) {
+      blanksLeft--;
+      blankPositions.push(i);
+    } else {
+      return null;
+    }
   }
-  return true;
+  return { blankPositions };
+}
+
+/** Word formable from rack letters/blanks without requiring full consumption. */
+export function isFormable(word, fixedCounts, blanks) {
+  return matchFormableBlanks(word, fixedCounts, blanks) !== null;
 }
 
 /**
  * Anagram ladder for rack length N ≠ 7: exact anagrams of size N, then
  * subanagrams N-1 … 2, each list alphabetically sorted.
+ * Entries are `{ word, display }` with blank-filled letters lowercase.
  * @param {string[]} words
  * @param {{ fixed: string, blanks: number, length: number }} rack
- * @returns {{ length: number, words: string[] }[]}
+ * @returns {{ length: number, words: { word: string, display: string }[] }[]}
  */
 export function searchAnagramLadder(words, rack) {
   const rackLen = rack.length;
-  /** @type {{ length: number, words: string[] }[]} */
+  /** @type {{ length: number, words: { word: string, display: string }[] }[]} */
   const sections = [];
   if (rackLen < 2) return sections;
 
   const fixedCounts = letterCounts(rack.fixed);
   const { blanks } = rack;
-  /** @type {Record<number, string[]>} */
+  /** @type {Record<number, { word: string, display: string }[]>} */
   const byLen = Object.create(null);
   for (let L = rackLen; L >= 2; L--) byLen[L] = [];
 
@@ -92,17 +110,21 @@ export function searchAnagramLadder(words, rack) {
     const word = String(raw).toUpperCase();
     const L = word.length;
     if (L < 2 || L > rackLen) continue;
-    if (L === rackLen) {
-      if (matchFixedAndBlanks(word, fixedCounts, blanks)) byLen[L].push(word);
-    } else if (isFormable(word, fixedCounts, blanks)) {
-      byLen[L].push(word);
-    }
+    const match =
+      L === rackLen
+        ? matchFixedAndBlanks(word, fixedCounts, blanks)
+        : matchFormableBlanks(word, fixedCounts, blanks);
+    if (!match) continue;
+    byLen[L].push({
+      word,
+      display: formatWord(word, [], match.blankPositions),
+    });
   }
 
   for (let L = rackLen; L >= 2; L--) {
     sections.push({
       length: L,
-      words: byLen[L].sort((a, b) => a.localeCompare(b)),
+      words: byLen[L].sort((a, b) => a.word.localeCompare(b.word)),
     });
   }
   return sections;
