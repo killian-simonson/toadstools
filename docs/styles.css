@@ -735,12 +735,60 @@ body.check-invalid .check-input:focus {
   outline: none;
 }
 
+.def-modal-word-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 2rem 12px 0;
+}
+
 .def-modal-word {
-  margin: 0 1.75rem 12px 0;
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
   font-family: var(--mono);
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: 0.06em;
+}
+
+.def-modal-jump {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.def-modal-jump-btn {
+  appearance: none;
+  box-sizing: border-box;
+  width: 1.65rem;
+  height: 1.65rem;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background: color-mix(in srgb, #fffdf8 88%, var(--ink));
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+}
+
+.def-modal-jump-btn:hover,
+.def-modal-jump-btn:focus-visible {
+  color: var(--muted);
+  border-color: var(--line);
+  background: color-mix(in srgb, #fffdf8 82%, var(--ink));
+}
+
+.def-modal-jump-btn:active {
+  color: var(--faint);
+  border-color: color-mix(in srgb, var(--line) 85%, transparent);
+  background: color-mix(in srgb, #fffdf8 88%, var(--ink));
 }
 
 .def-modal-gloss {

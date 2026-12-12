@@ -49,6 +49,8 @@ const els = {
   defModalClose: document.getElementById("defModalClose"),
   defModalTitle: document.getElementById("defModalTitle"),
   defModalGloss: document.getElementById("defModalGloss"),
+  defModalHook: document.getElementById("defModalHook"),
+  defModalAnagram: document.getElementById("defModalAnagram"),
 };
 
 const MOBILE_MQ = window.matchMedia("(max-width: 768px)");
@@ -575,10 +577,39 @@ function closeDefModal() {
   defModalCloseTimer = window.setTimeout(() => finishCloseDefModal(), 240);
 }
 
+function defModalWord() {
+  return String(els.defModalTitle?.textContent || "")
+    .trim()
+    .toUpperCase();
+}
+
+/** Close modal and open Hook/Anagram with the defined word submitted. */
+function jumpDefModalTo(tab) {
+  const word = defModalWord();
+  if (!word) return;
+  defModalReturnFocus = null;
+  finishCloseDefModal();
+
+  if (tab === "hooker") {
+    setTab("hooker");
+    els.stemInput.value = normalizeStem(word);
+    submitStem();
+    return;
+  }
+
+  if (tab === "bingor") {
+    setTab("bingor");
+    els.rackInput.value = normalizeTyped(word);
+    submitAnagram();
+  }
+}
+
 function bindDefModal() {
   if (!els.defModal) return;
   els.defModalClose.addEventListener("click", () => closeDefModal());
   els.defModal.querySelector("[data-def-close]")?.addEventListener("click", () => closeDefModal());
+  els.defModalHook?.addEventListener("click", () => jumpDefModalTo("hooker"));
+  els.defModalAnagram?.addEventListener("click", () => jumpDefModalTo("bingor"));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && (isDefModalOpen() || (els.defModal && !els.defModal.hidden && !defModalClosing))) {
       event.preventDefault();

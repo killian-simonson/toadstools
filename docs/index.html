@@ -6,7 +6,7 @@
   <title>Toad'sTools</title>
   <link rel="icon" href="favicon.png" type="image/png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=ui-polish-9" />
+  <link rel="stylesheet" href="styles.css?v=ui-polish-10" />
 </head>
 <body>
   <div class="app">
@@ -156,11 +156,17 @@
       <button type="button" class="def-modal-close" id="defModalClose" aria-label="Close">
         ×
       </button>
-      <h2 id="defModalTitle" class="def-modal-word"></h2>
+      <div class="def-modal-word-row">
+        <h2 id="defModalTitle" class="def-modal-word"></h2>
+        <div class="def-modal-jump" role="group" aria-label="Open word in another tool">
+          <button type="button" class="def-modal-jump-btn" id="defModalHook" title="Hooks" aria-label="Find hooks for this word">H</button>
+          <button type="button" class="def-modal-jump-btn" id="defModalAnagram" title="Anagrams" aria-label="Find anagrams of this word">A</button>
+        </div>
+      </div>
       <p id="defModalGloss" class="def-modal-gloss"></p>
     </div>
   </div>
 
-  <script src="app.js?v=ui-polish-9" type="module"></script>
+  <script src="app.js?v=ui-polish-10" type="module"></script>
 </body>
 </html>
