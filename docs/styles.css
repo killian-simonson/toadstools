@@ -405,11 +405,6 @@ body.check-invalid .check-input:focus {
   grid-template-columns: 1fr 1fr 1fr;
 }
 
-.stem-input {
-  max-width: 360px;
-  letter-spacing: 0.08em;
-}
-
 .hook-cap-note {
   margin: -10px 4px 16px;
   padding: 0 2px;
