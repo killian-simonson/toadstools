@@ -323,7 +323,7 @@ function submitAnagram() {
 
   if (rack.length === BINGO_RACK_LEN) {
     const v = validateRack(rack.text);
-    const result = search(bingoIndex, v.rack);
+    const result = search(bingoIndex, v.rack, nwlWordSet);
     const subLadder = searchAnagramLadder(nwlWords, rack);
     renderClassicBingo(result, subLadder);
   } else {

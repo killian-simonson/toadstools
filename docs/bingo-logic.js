@@ -255,8 +255,13 @@ export function eightBoardPlacement(word, fixedCounts, blanks) {
   return eightBoardPlacements(word, fixedCounts, blanks)[0] ?? null;
 }
 
-/** All valid two-board-letter placements for a 9-letter bingo. */
-export function nineBoardPlacements(word, fixedCounts, blanks) {
+/**
+ * All valid two-board-letter placements for a 9-letter bingo.
+ * Consecutive multi-letter board hooks (gaps === 0) must themselves be
+ * a valid lexicon word when `wordSet` is provided (e.g. reject F(OO)THOLDS).
+ * @param {Set<string> | null} [wordSet]
+ */
+export function nineBoardPlacements(word, fixedCounts, blanks, wordSet = null) {
   const w = String(word).toUpperCase();
   const candidates = [];
 
@@ -274,6 +279,10 @@ export function nineBoardPlacements(word, fixedCounts, blanks) {
       if (!match) continue;
       const blankPositions = match.blankPositions.map((ri) => indexMap[ri]);
       const gaps = j - i - 1;
+      if (gaps === 0 && wordSet) {
+        const hook = w[i] + w[j];
+        if (!wordSet.has(hook)) continue;
+      }
       candidates.push({
         i,
         j,
@@ -295,8 +304,8 @@ export function nineBoardPlacements(word, fixedCounts, blanks) {
 }
 
 /** Preferred (tightest / leftmost) 9-letter placement, or null. */
-export function nineBoardPlacement(word, fixedCounts, blanks) {
-  return nineBoardPlacements(word, fixedCounts, blanks)[0] ?? null;
+export function nineBoardPlacement(word, fixedCounts, blanks, wordSet = null) {
+  return nineBoardPlacements(word, fixedCounts, blanks, wordSet)[0] ?? null;
 }
 
 function lookup(index, length, sig) {
@@ -354,8 +363,9 @@ export function candidateWordsWithExtras(index, length, fixed, blanks, extraCoun
 /**
  * Full search for a parsed rack against a signature index.
  * @param {{ fixed: string, blanks: number }} rack
+ * @param {Set<string> | null} [wordSet] lexicon for consecutive 9s hook validation
  */
-export function search(index, rack) {
+export function search(index, rack, wordSet = null) {
   const fixedCounts = letterCounts(rack.fixed);
   const { fixed, blanks } = rack;
 
@@ -391,7 +401,7 @@ export function search(index, rack) {
 
   const nineMap = new Map();
   for (const word of candidateWordsWithExtras(index, 9, fixed, blanks, 2)) {
-    for (const place of nineBoardPlacements(word, fixedCounts, blanks)) {
+    for (const place of nineBoardPlacements(word, fixedCounts, blanks, wordSet)) {
       let group = nineMap.get(place.label);
       if (!group) {
         group = { label: place.label, gaps: place.gaps, items: [], seen: new Set() };
