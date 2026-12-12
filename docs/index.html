@@ -6,7 +6,7 @@
   <title>Toad'sTools</title>
   <link rel="icon" href="favicon.png" type="image/png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=ui-polish-8" />
+  <link rel="stylesheet" href="styles.css?v=ui-polish-9" />
 </head>
 <body>
   <div class="app">
@@ -89,12 +89,12 @@
 
       <main id="hookResults" class="results is-idle" aria-live="polite">
         <div class="columns columns-3">
-          <section class="section hook-section is-open" aria-labelledby="frontHeading">
+          <section class="section hook-section" aria-labelledby="frontHeading">
             <button
               type="button"
               class="section-head hook-toggle"
               id="frontToggle"
-              aria-expanded="true"
+              aria-expanded="false"
               aria-controls="frontBody"
             >
               <span class="hook-toggle-label">
@@ -106,12 +106,12 @@
             <div id="frontBody" class="section-body hook-list"></div>
           </section>
 
-          <section class="section hook-section is-open" aria-labelledby="backHeading">
+          <section class="section hook-section" aria-labelledby="backHeading">
             <button
               type="button"
               class="section-head hook-toggle"
               id="backToggle"
-              aria-expanded="true"
+              aria-expanded="false"
               aria-controls="backBody"
             >
               <span class="hook-toggle-label">
@@ -123,12 +123,12 @@
             <div id="backBody" class="section-body hook-list"></div>
           </section>
 
-          <section class="section hook-section is-open" aria-labelledby="bothHeading">
+          <section class="section hook-section" aria-labelledby="bothHeading">
             <button
               type="button"
               class="section-head hook-toggle"
               id="bothToggle"
-              aria-expanded="true"
+              aria-expanded="false"
               aria-controls="bothBody"
             >
               <span class="hook-toggle-label">
@@ -161,6 +161,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=ui-polish-8" type="module"></script>
+  <script src="app.js?v=ui-polish-9" type="module"></script>
 </body>
 </html>

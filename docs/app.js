@@ -650,6 +650,10 @@ function clearHookResults() {
   els.frontBody.replaceChildren();
   els.backBody.replaceChildren();
   els.bothBody.replaceChildren();
+  for (const toggle of [els.frontToggle, els.backToggle, els.bothToggle]) {
+    const section = toggle?.closest(".hook-section");
+    if (section) setHookSectionOpen(section, false);
+  }
 }
 
 
