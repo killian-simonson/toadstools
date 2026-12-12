@@ -4,6 +4,7 @@ import {
   validateRack,
   search,
   searchAnagramLadder,
+  signature,
   RACK_MAX,
   BINGO_RACK_LEN,
 } from "./bingo-logic.js";
@@ -334,17 +335,6 @@ function normalizeTypedField() {
   return next;
 }
 
-function setStatusEl(el, kind, pendingLabel) {
-  el.classList.remove("is-pending", "is-valid", "is-invalid");
-  el.replaceChildren();
-  if (kind === "valid" || kind === "invalid") {
-    el.classList.add(kind === "valid" ? "is-valid" : "is-invalid");
-  } else {
-    el.textContent = pendingLabel;
-    el.classList.add("is-pending");
-  }
-}
-
 function setCheckStatusLine(kind, word = "") {
   const el = els.checkStatus;
   el.classList.remove("is-pending", "is-valid", "is-invalid");
@@ -360,7 +350,6 @@ function setCheckStatusLine(kind, word = "") {
     el.append(prefix, verdict);
     el.classList.add(kind === "valid" ? "is-valid" : "is-invalid");
   } else {
-    el.textContent = "ENTER TO CHECK";
     el.classList.add("is-pending");
   }
 }
@@ -394,11 +383,21 @@ function updateLastRackDisplay(text) {
     return;
   }
   el.hidden = false;
+  el.replaceChildren();
   el.classList.remove("is-valid", "is-invalid", "is-clickable");
   el.removeAttribute("role");
   el.removeAttribute("tabindex");
   el.removeAttribute("aria-label");
-  el.textContent = text;
+
+  const label = document.createElement("span");
+  label.className = "last-submit-label";
+  label.textContent = "ANAGRAMS FOR ";
+
+  const alphagram = document.createElement("span");
+  alphagram.className = "last-submit-word";
+  alphagram.textContent = signature(text);
+
+  el.append(label, alphagram);
 }
 
 function updateLastStemDisplay(stem) {
@@ -415,6 +414,10 @@ function updateLastStemDisplay(stem) {
   el.classList.toggle("is-invalid", !valid);
   el.classList.toggle("is-clickable", valid);
 
+  const label = document.createElement("span");
+  label.className = "last-submit-label";
+  label.textContent = "HOOKS TO ";
+
   const word = document.createElement(valid ? "button" : "span");
   if (valid) {
     word.type = "button";
@@ -428,7 +431,7 @@ function updateLastStemDisplay(stem) {
   mark.className = valid ? "last-submit-mark is-valid" : "last-submit-mark is-invalid";
   mark.textContent = valid ? " (Valid)" : " (Invalid)";
 
-  el.append(word, mark);
+  el.append(label, word, mark);
   if (valid) {
     el.setAttribute("aria-label", "Show definition for stem");
   } else {

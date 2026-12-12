@@ -151,11 +151,13 @@ h1 {
 }
 
 .enter-btn:hover,
+.enter-btn:focus,
 .enter-btn:focus-visible,
 .enter-btn:active {
   outline: none;
   border-color: var(--line);
-  background: color-mix(in srgb, #fffdf8 72%, var(--ink));
+  background: #fffdf8;
+  color: var(--ink);
 }
 
 .last-submit {
@@ -165,6 +167,11 @@ h1 {
   letter-spacing: 0.06em;
   color: var(--ink);
   line-height: 1.35;
+}
+
+.last-submit-label {
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .last-submit-word {
@@ -295,7 +302,8 @@ button.last-submit-word.word-link:focus-visible {
 .check-stage {
   position: relative;
   min-height: min(62vh, 520px);
-  padding: 24px 12px 48px;
+  /* Extra side room so Enter can hang right of the centered input. */
+  padding: 24px 5.5rem 48px;
 }
 
 .check-core {
@@ -305,20 +313,27 @@ button.last-submit-word.word-link:focus-visible {
   transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 14px;
   width: min(100%, 420px);
   z-index: 1;
 }
 
-.check-core .input-row {
-  width: min(100%, 420px);
-  justify-content: center;
+.check-input-row {
+  position: relative;
+  width: 100%;
+}
+
+.check-input-row .enter-btn {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .check-input {
-  max-width: 420px;
-  width: min(100%, 420px);
+  max-width: none;
+  width: 100%;
   text-align: center;
   letter-spacing: 0.14em;
   transition: color 160ms ease, border-color 160ms ease, outline-color 160ms ease;
@@ -348,9 +363,15 @@ body.check-invalid .check-input:focus {
 .check-status {
   margin: 0;
   text-align: center;
+  width: 100%;
+  min-height: 1.15em;
 }
 
-/* Anchored below the core with room under the status line. */
+.check-status.is-pending:empty {
+  visibility: hidden;
+}
+
+/* Page-centered (independent of Enter overhang). */
 .check-def-slot {
   position: absolute;
   left: 50%;
