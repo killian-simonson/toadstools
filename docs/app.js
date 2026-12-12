@@ -57,9 +57,9 @@ function isMobileLayout() {
   return MOBILE_MQ.matches;
 }
 
-/** Collapse the soft keyboard on narrow viewports. */
-function dismissMobileKeyboard(input) {
-  if (!isMobileLayout() || !input) return;
+/** Drop focus after Enter so tab/window return cannot restore+clear the field. */
+function dismissInputFocus(input) {
+  if (!input) return;
   input.blur();
 }
 
@@ -311,7 +311,7 @@ function submitAnagram() {
     lastSubmittedRack = null;
     updateLastRackDisplay("");
     clearBingoResults();
-    dismissMobileKeyboard(els.rackInput);
+    dismissInputFocus(els.rackInput);
     return;
   }
 
@@ -329,7 +329,7 @@ function submitAnagram() {
 
   bingoResultsActive = true;
   setResultsIdle(els.results, false);
-  dismissMobileKeyboard(els.rackInput);
+  dismissInputFocus(els.rackInput);
 }
 
 /** Normalize only; results refresh on Enter. */
@@ -605,14 +605,28 @@ function placeCaretAtEndSoon(input) {
   });
 }
 
-/** Clear field on focus. Results stay until the next Enter submit. */
+/**
+ * Clear field only when the user pointer-activates it (click/tap).
+ * Browser restore-focus after tab/window return must not wipe the value.
+ */
 function bindClearValueOnFocus(input, onChange) {
+  let armedByPointer = false;
+
+  input.addEventListener("pointerdown", () => {
+    armedByPointer = true;
+  });
+
   input.addEventListener("focus", () => {
-    if (String(input.value || "").length > 0) {
+    if (armedByPointer && String(input.value || "").length > 0) {
       input.value = "";
       onChange();
     }
+    armedByPointer = false;
     placeCaretAtEndSoon(input);
+  });
+
+  input.addEventListener("blur", () => {
+    armedByPointer = false;
   });
 }
 
@@ -725,7 +739,7 @@ function submitStem() {
     updateLastStemDisplay("");
     hideHookCapNote();
     clearHookResults();
-    dismissMobileKeyboard(els.stemInput);
+    dismissInputFocus(els.stemInput);
     return;
   }
 
@@ -750,7 +764,7 @@ function submitStem() {
       if (section) setHookSectionOpen(section, open);
     }
   }
-  dismissMobileKeyboard(els.stemInput);
+  dismissInputFocus(els.stemInput);
 }
 
 function submitCheck() {
@@ -759,7 +773,7 @@ function submitCheck() {
   const word = normalizeCheckField();
   lastCheckedWord = word.length ? word : null;
   showCheckStatusForSubmitted(word);
-  dismissMobileKeyboard(els.checkInput);
+  dismissInputFocus(els.checkInput);
 }
 
 function setHookSectionOpen(section, open) {
