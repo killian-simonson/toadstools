@@ -216,7 +216,23 @@ function createResultSection({ title, count, startOpen = true }) {
   return { section, body };
 }
 
-function renderClassicBingo(result) {
+/** Append nonempty length sections (mobile collapsed; desktop open). */
+function appendLadderSections(parent, sections) {
+  const nonempty = sections.filter((block) => block.words.length > 0);
+  const open = !isMobileLayout();
+  for (const block of nonempty) {
+    const { section, body } = createResultSection({
+      title: `${block.length}-letter`,
+      count: block.words.length,
+      startOpen: open,
+    });
+    renderWordBlock(body, block.words, `No ${block.length}-letter words`);
+    parent.appendChild(section);
+  }
+  return nonempty.length;
+}
+
+function renderClassicBingo(result, subLadder) {
   const frag = document.createDocumentFragment();
   const open = !isMobileLayout();
 
@@ -263,29 +279,24 @@ function renderClassicBingo(result) {
   columns.appendChild(nine.section);
   frag.appendChild(columns);
 
+  // Below 7/8/9: subanagrams of size 6…2 (skip empties).
+  appendLadderSections(
+    frag,
+    (subLadder || []).filter((block) => block.length <= 6)
+  );
+
   els.results.replaceChildren(frag);
 }
 
 function renderAnagramLadder(sections) {
-  const nonempty = sections.filter((block) => block.words.length > 0);
-  if (!nonempty.length) {
+  const frag = document.createDocumentFragment();
+  const added = appendLadderSections(frag, sections);
+  if (!added) {
     const p = document.createElement("p");
     p.className = "muted-line anagram-empty";
     p.textContent = "No valid anagrams.";
     els.results.replaceChildren(p);
     return;
-  }
-
-  const frag = document.createDocumentFragment();
-  const open = !isMobileLayout();
-  for (const block of nonempty) {
-    const { section, body } = createResultSection({
-      title: `${block.length}-letter`,
-      count: block.words.length,
-      startOpen: open,
-    });
-    renderWordBlock(body, block.words, `No ${block.length}-letter words`);
-    frag.appendChild(section);
   }
   els.results.replaceChildren(frag);
 }
@@ -306,7 +317,8 @@ function submitAnagram() {
   if (rack.length === BINGO_RACK_LEN) {
     const v = validateRack(rack.text);
     const result = search(bingoIndex, v.rack);
-    renderClassicBingo(result);
+    const subLadder = searchAnagramLadder(nwlWords, rack);
+    renderClassicBingo(result, subLadder);
   } else {
     renderAnagramLadder(searchAnagramLadder(nwlWords, rack));
   }
