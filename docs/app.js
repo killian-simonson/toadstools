@@ -45,8 +45,6 @@ const els = {
   bothToggle: document.getElementById("bothToggle"),
   checkInput: document.getElementById("checkInput"),
   checkStatus: document.getElementById("checkStatus"),
-  checkDef: document.getElementById("checkDef"),
-  checkDefText: document.getElementById("checkDefText"),
   defModal: document.getElementById("defModal"),
   defModalClose: document.getElementById("defModalClose"),
   defModalTitle: document.getElementById("defModalTitle"),
@@ -339,16 +337,35 @@ function setCheckStatusLine(kind, word = "") {
   const el = els.checkStatus;
   el.classList.remove("is-pending", "is-valid", "is-invalid");
   el.replaceChildren();
-  if (kind === "valid" || kind === "invalid") {
+  if (kind === "valid") {
+    const wordBtn = document.createElement("button");
+    wordBtn.type = "button";
+    wordBtn.className = "check-status-word word-link";
+    wordBtn.textContent = word;
+    wordBtn.setAttribute("aria-label", `Show definition for ${word}`);
+    wordBtn.addEventListener("click", () => openDefModal(word));
+
+    const mid = document.createElement("span");
+    mid.className = "check-status-prefix";
+    mid.textContent = " IS ";
+
+    const verdict = document.createElement("span");
+    verdict.className = "check-status-verdict is-valid";
+    verdict.textContent = "VALID";
+
+    el.append(wordBtn, mid, verdict);
+    el.classList.add("is-valid");
+  } else if (kind === "invalid") {
     const prefix = document.createElement("span");
     prefix.className = "check-status-prefix";
     prefix.textContent = `${word} IS `;
+
     const verdict = document.createElement("span");
-    verdict.className =
-      kind === "valid" ? "check-status-verdict is-valid" : "check-status-verdict is-invalid";
-    verdict.textContent = kind === "valid" ? "VALID" : "INVALID";
+    verdict.className = "check-status-verdict is-invalid";
+    verdict.textContent = "INVALID";
+
     el.append(prefix, verdict);
-    el.classList.add(kind === "valid" ? "is-valid" : "is-invalid");
+    el.classList.add("is-invalid");
   } else {
     el.classList.add("is-pending");
   }
@@ -455,23 +472,6 @@ function setCheckStatus(kind, word = "") {
   if (kind === "valid") applyCheckResultStyle(true);
   else if (kind === "invalid") applyCheckResultStyle(false);
   else clearCheckResultStyle();
-}
-
-function clearCheckDefinition() {
-  els.checkDef.hidden = true;
-  els.checkDef.open = false;
-  els.checkDefText.textContent = "";
-}
-
-function showCheckDefinition(word) {
-  const gloss = resolveDefinition(word, nwlDefs || {});
-  if (!gloss) {
-    clearCheckDefinition();
-    return;
-  }
-  els.checkDefText.textContent = gloss;
-  els.checkDef.open = false;
-  els.checkDef.hidden = false;
 }
 
 /** @type {Element | null} */
@@ -631,13 +631,10 @@ function clearHookResults() {
 function showCheckStatusForSubmitted(word) {
   if (!word.length) {
     setCheckStatus("pending");
-    clearCheckDefinition();
     return;
   }
   const valid = nwlWordSet ? nwlWordSet.has(word) : false;
   setCheckStatus(valid ? "valid" : "invalid", word);
-  if (valid) showCheckDefinition(word);
-  else clearCheckDefinition();
 }
 
 function renderHookColumn(container, rows, emptyMessage) {
@@ -704,10 +701,7 @@ function onStemEdit() {
 
 function onCheckEdit() {
   normalizeCheckField();
-  if (lastCheckedWord !== null) {
-    lastCheckedWord = null;
-    clearCheckDefinition();
-  }
+  if (lastCheckedWord !== null) lastCheckedWord = null;
   setCheckStatus("pending");
 }
 
@@ -755,12 +749,6 @@ function submitCheck() {
   const word = normalizeCheckField();
   lastCheckedWord = word.length ? word : null;
   showCheckStatusForSubmitted(word);
-
-  if (word.length && nwlWordSet.has(word)) {
-    showCheckDefinition(word);
-  } else {
-    clearCheckDefinition();
-  }
   dismissMobileKeyboard(els.checkInput);
 }
 
@@ -884,7 +872,6 @@ function setTab(tab) {
       showCheckStatusForSubmitted(lastCheckedWord);
     } else {
       setCheckStatus("pending");
-      clearCheckDefinition();
     }
   } else if (tab === "hooker") {
     if (lastCheckedStem) {
@@ -939,7 +926,6 @@ async function boot() {
   updateLastStemDisplay("");
   updateLastRackDisplay("");
   setCheckStatus("pending");
-  clearCheckDefinition();
 
   try {
     const [bingoRes, wordsRes, defsRes] = await Promise.all([

@@ -370,74 +370,12 @@ body.check-invalid .check-input:focus {
   visibility: hidden;
 }
 
-/* Page-centered (independent of Enter overhang). */
-.check-def-slot {
-  position: absolute;
-  left: 50%;
-  top: calc(42% + 118px);
-  transform: translateX(-50%);
-  width: min(100%, 440px);
-  text-align: center;
-  z-index: 0;
-}
-
-.check-def {
-  width: 100%;
-  color: var(--faint);
-  font-size: 0.8rem;
-  line-height: 1.45;
-}
-
-.check-def[hidden] {
-  display: none !important;
-}
-
-.check-def > summary {
-  list-style: none;
-  cursor: pointer;
-  user-select: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--faint);
-  opacity: 0.85;
-}
-
-.check-def > summary::-webkit-details-marker {
-  display: none;
-}
-
-.check-def-arrow {
-  display: inline-block;
-  transition: transform 120ms ease;
-  font-size: 0.85rem;
-  line-height: 1;
-}
-
-.check-def[open] .check-def-arrow {
-  transform: rotate(90deg);
-}
-
-.check-def-title {
-  letter-spacing: 0.12em;
-}
-
-.check-def-text {
-  margin: 12px auto 0;
-  padding: 0 8px;
-  max-width: 36rem;
-  color: var(--muted);
-  font-family: var(--ui);
-  font-size: 0.88rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  text-align: center;
+.check-status-word.word-link {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--ink);
+  vertical-align: baseline;
 }
 
 .results {
