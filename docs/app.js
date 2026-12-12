@@ -248,10 +248,11 @@ function renderClassicBingo(result, subLadder) {
     const columns = document.createElement("div");
     columns.className = "columns";
 
+    // Desktop: 8/9 start collapsed; mobile already collapses all via `open`.
     const eight = createResultSection({
       title: "8-letter bingoes",
       count: eightTotal,
-      startOpen: open,
+      startOpen: false,
     });
     renderGroups(
       eight.body,
@@ -265,7 +266,7 @@ function renderClassicBingo(result, subLadder) {
     const nine = createResultSection({
       title: "9-letter bingoes",
       count: nineTotal,
-      startOpen: open,
+      startOpen: false,
     });
     renderGroups(
       nine.body,
