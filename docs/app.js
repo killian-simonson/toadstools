@@ -226,48 +226,58 @@ function renderClassicBingo(result, subLadder) {
   const frag = document.createDocumentFragment();
   const open = !isMobileLayout();
 
-  const seven = createResultSection({
-    title: "7-letter bingoes",
-    count: result.sevens.length,
-    startOpen: open,
-  });
-  renderWordBlock(seven.body, result.sevens, "No 7-letter bingoes");
-  frag.appendChild(seven.section);
-
-  const columns = document.createElement("div");
-  columns.className = "columns";
-
   const eightTotal = result.eightsByLetter.reduce((n, g) => n + g.items.length, 0);
-  const eight = createResultSection({
-    title: "8-letter bingoes",
-    count: eightTotal,
-    startOpen: open,
-  });
-  renderGroups(
-    eight.body,
-    result.eightsByLetter,
-    (g) => g.letter,
-    (g) => g.items,
-    "No 8-letter bingoes"
-  );
-  columns.appendChild(eight.section);
-
   const nineTotal = result.ninesByBoard.reduce((n, g) => n + g.items.length, 0);
-  const nine = createResultSection({
-    title: "9-letter bingoes",
-    count: nineTotal,
-    startOpen: open,
-  });
-  renderGroups(
-    nine.body,
-    result.ninesByBoard,
-    (g) => g.label,
-    (g) => g.items,
-    "No 9-letter bingoes",
-    true
-  );
-  columns.appendChild(nine.section);
-  frag.appendChild(columns);
+  const hasBingoes =
+    result.sevens.length > 0 || eightTotal > 0 || nineTotal > 0;
+
+  if (!hasBingoes) {
+    const note = document.createElement("p");
+    note.className = "muted-line anagram-empty";
+    note.textContent = "No 7-, 8-, or 9-letter bingoes exist.";
+    frag.appendChild(note);
+  } else {
+    const seven = createResultSection({
+      title: "7-letter bingoes",
+      count: result.sevens.length,
+      startOpen: open,
+    });
+    renderWordBlock(seven.body, result.sevens, "No 7-letter bingoes");
+    frag.appendChild(seven.section);
+
+    const columns = document.createElement("div");
+    columns.className = "columns";
+
+    const eight = createResultSection({
+      title: "8-letter bingoes",
+      count: eightTotal,
+      startOpen: open,
+    });
+    renderGroups(
+      eight.body,
+      result.eightsByLetter,
+      (g) => g.letter,
+      (g) => g.items,
+      "No 8-letter bingoes"
+    );
+    columns.appendChild(eight.section);
+
+    const nine = createResultSection({
+      title: "9-letter bingoes",
+      count: nineTotal,
+      startOpen: open,
+    });
+    renderGroups(
+      nine.body,
+      result.ninesByBoard,
+      (g) => g.label,
+      (g) => g.items,
+      "No 9-letter bingoes",
+      true
+    );
+    columns.appendChild(nine.section);
+    frag.appendChild(columns);
+  }
 
   // Below 7/8/9: subanagrams of size 6…2 (skip empties).
   appendLadderSections(
@@ -595,7 +605,7 @@ function placeCaretAtEndSoon(input) {
   });
 }
 
-/** Check only: clear the field on focus. Hook/Anagram keep their values. */
+/** Clear field on focus. Results stay until the next Enter submit. */
 function bindClearValueOnFocus(input, onChange) {
   input.addEventListener("focus", () => {
     if (String(input.value || "").length > 0) {
@@ -917,6 +927,8 @@ async function boot() {
     onEnter: submitCheck,
   });
   bindClearValueOnFocus(els.checkInput, onCheckEdit);
+  bindClearValueOnFocus(els.stemInput, onStemEdit);
+  bindClearValueOnFocus(els.rackInput, onRackEdit);
 
   els.checkEnterBtn?.addEventListener("click", () => submitCheck());
   els.stemEnterBtn?.addEventListener("click", () => submitStem());
