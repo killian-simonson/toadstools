@@ -121,6 +121,84 @@ h1 {
   box-shadow: 0 10px 30px rgba(40, 50, 30, 0.04);
 }
 
+.input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  width: 100%;
+}
+
+.input-row .rack-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.enter-btn {
+  appearance: none;
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: var(--ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: #fffdf8;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.enter-btn:hover,
+.enter-btn:focus-visible {
+  border-color: var(--focus);
+  outline: 2px solid color-mix(in srgb, var(--focus) 55%, white);
+  outline-offset: 1px;
+}
+
+.last-submit {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.last-submit-word {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+button.last-submit-word.is-clickable {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  color: var(--status-valid);
+}
+
+button.last-submit-word.is-clickable:hover,
+button.last-submit-word.is-clickable:focus-visible {
+  color: color-mix(in srgb, var(--status-valid) 82%, var(--ink));
+}
+
+.last-submit-mark.is-valid {
+  color: var(--status-valid);
+  font-weight: 700;
+}
+
+.last-submit-mark.is-invalid {
+  color: var(--status-invalid);
+  font-weight: 700;
+}
+
 .rack-input {
   width: 100%;
   max-width: 280px;
@@ -223,6 +301,11 @@ h1 {
   gap: 14px;
   width: min(100%, 420px);
   z-index: 1;
+}
+
+.check-core .input-row {
+  width: min(100%, 420px);
+  justify-content: center;
 }
 
 .check-input {
@@ -781,7 +864,7 @@ details.group > summary::-webkit-details-marker {
   }
 }
 
-/* Keep title left / tabs top-right; Hooker sections collapse on narrow viewports. */
+/* Keep title left / tabs top-right on narrow viewports. */
 @media (max-width: 768px) {
   .header {
     flex-direction: row;
@@ -807,4 +890,8 @@ details.group > summary::-webkit-details-marker {
     font-size: 0.78rem;
   }
 
+  .last-submit {
+    flex-basis: 100%;
+    order: 3;
+  }
 }

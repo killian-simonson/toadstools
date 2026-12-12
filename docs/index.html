@@ -6,7 +6,7 @@
   <title>Toad'sTools</title>
   <link rel="icon" href="favicon.png" type="image/png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=collapse-all-1" />
+  <link rel="stylesheet" href="styles.css?v=enter-persist-1" />
 </head>
 <body>
   <div class="app">
@@ -27,16 +27,19 @@
     <section id="panelCheck" class="panel">
       <div class="check-stage">
         <div class="check-core">
-          <input
-            id="checkInput"
-            class="rack-input check-input"
-            type="text"
-            maxlength="15"
-            autocomplete="off"
-            autocapitalize="characters"
-            spellcheck="false"
-            placeholder="WORD"
-          />
+          <div class="input-row">
+            <input
+              id="checkInput"
+              class="rack-input check-input"
+              type="text"
+              maxlength="15"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="WORD"
+            />
+            <button type="button" class="enter-btn" id="checkEnterBtn">Enter</button>
+          </div>
           <p id="checkStatus" class="stem-status check-status is-pending" aria-live="polite">ENTER TO CHECK</p>
         </div>
         <div class="check-def-slot">
@@ -50,16 +53,20 @@
 
     <section id="panelBingor" class="panel" hidden>
       <section class="rack-bar" aria-label="Letter entry">
-        <input
-          id="rackInput"
-          class="rack-input"
-          type="text"
-          maxlength="15"
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck="false"
-          placeholder="LETTERS"
-        />
+        <div class="input-row">
+          <input
+            id="rackInput"
+            class="rack-input"
+            type="text"
+            maxlength="15"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            placeholder="LETTERS"
+          />
+          <button type="button" class="enter-btn" id="rackEnterBtn">Enter</button>
+          <div id="lastRackDisplay" class="last-submit" hidden></div>
+        </div>
       </section>
 
       <main id="results" class="results is-idle" aria-live="polite"></main>
@@ -67,17 +74,20 @@
 
     <section id="panelHooker" class="panel" hidden>
       <section class="rack-bar" aria-label="Stem entry">
-        <input
-          id="stemInput"
-          class="rack-input stem-input"
-          type="text"
-          maxlength="14"
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck="false"
-          placeholder="STEM"
-        />
-        <span id="stemStatus" class="stem-status is-pending" aria-live="polite">ENTER TO SEARCH</span>
+        <div class="input-row">
+          <input
+            id="stemInput"
+            class="rack-input stem-input"
+            type="text"
+            maxlength="14"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            placeholder="STEM"
+          />
+          <button type="button" class="enter-btn" id="stemEnterBtn">Enter</button>
+          <div id="lastStemDisplay" class="last-submit" hidden></div>
+        </div>
       </section>
 
       <p id="hookCapNote" class="hook-cap-note" hidden>
@@ -158,6 +168,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=collapse-all-1" type="module"></script>
+  <script src="app.js?v=enter-persist-1" type="module"></script>
 </body>
 </html>

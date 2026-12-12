@@ -24,9 +24,13 @@ const els = {
   panelHooker: document.getElementById("panelHooker"),
   panelCheck: document.getElementById("panelCheck"),
   rackInput: document.getElementById("rackInput"),
+  rackEnterBtn: document.getElementById("rackEnterBtn"),
+  lastRackDisplay: document.getElementById("lastRackDisplay"),
   results: document.getElementById("results"),
   stemInput: document.getElementById("stemInput"),
-  stemStatus: document.getElementById("stemStatus"),
+  stemEnterBtn: document.getElementById("stemEnterBtn"),
+  lastStemDisplay: document.getElementById("lastStemDisplay"),
+  checkEnterBtn: document.getElementById("checkEnterBtn"),
   hookCapNote: document.getElementById("hookCapNote"),
   hookResults: document.getElementById("hookResults"),
   frontBody: document.getElementById("frontBody"),
@@ -293,13 +297,17 @@ function submitAnagram() {
 
   const rack = parseRack(normalizeTyped(els.rackInput.value));
   els.rackInput.value = rack.text;
-  lastSubmittedRack = rack.text;
 
   if (rack.length < 2) {
+    lastSubmittedRack = null;
+    updateLastRackDisplay("");
     clearBingoResults();
     dismissMobileKeyboard(els.rackInput);
     return;
   }
+
+  lastSubmittedRack = rack.text;
+  updateLastRackDisplay(rack.text);
 
   if (rack.length === BINGO_RACK_LEN) {
     const v = validateRack(rack.text);
@@ -315,13 +323,9 @@ function submitAnagram() {
   dismissMobileKeyboard(els.rackInput);
 }
 
-/** Wipe prior Anagram results on edit; search runs on Enter only. */
+/** Normalize only; results refresh on Enter. */
 function onRackEdit() {
   normalizeTypedField();
-  if (lastSubmittedRack !== null) {
-    lastSubmittedRack = null;
-    clearBingoResults();
-  }
 }
 
 function normalizeTypedField() {
@@ -344,18 +348,74 @@ function setStatusEl(el, kind, pendingLabel) {
   }
 }
 
-function setStemStatus(kind) {
-  setStatusEl(els.stemStatus, kind, "ENTER TO SEARCH");
-  const clickable = kind === "valid";
-  els.stemStatus.classList.toggle("is-clickable", clickable);
-  if (clickable) {
-    els.stemStatus.setAttribute("role", "button");
-    els.stemStatus.tabIndex = 0;
-    els.stemStatus.setAttribute("aria-label", "Show definition for stem");
+function hideHookCapNote() {
+  if (els.hookCapNote) els.hookCapNote.hidden = true;
+}
+
+/** Show short-stem disclaimer only after a 1–2 letter Enter submit. */
+function showHookCapNoteForSubmitted(stem) {
+  if (!els.hookCapNote) return;
+  const len = String(stem || "").length;
+  els.hookCapNote.hidden = !(len === 1 || len === 2);
+}
+
+function clearLastSubmitDisplay(el) {
+  if (!el) return;
+  el.hidden = true;
+  el.replaceChildren();
+  el.classList.remove("is-valid", "is-invalid", "is-clickable");
+  el.removeAttribute("role");
+  el.removeAttribute("tabindex");
+  el.removeAttribute("aria-label");
+}
+
+function updateLastRackDisplay(text) {
+  const el = els.lastRackDisplay;
+  if (!el) return;
+  if (!text) {
+    clearLastSubmitDisplay(el);
+    return;
+  }
+  el.hidden = false;
+  el.classList.remove("is-valid", "is-invalid", "is-clickable");
+  el.removeAttribute("role");
+  el.removeAttribute("tabindex");
+  el.removeAttribute("aria-label");
+  el.textContent = text;
+}
+
+function updateLastStemDisplay(stem) {
+  const el = els.lastStemDisplay;
+  if (!el) return;
+  if (!stem) {
+    clearLastSubmitDisplay(el);
+    return;
+  }
+  const valid = Boolean(nwlWordSet && nwlWordSet.has(stem));
+  el.hidden = false;
+  el.replaceChildren();
+  el.classList.toggle("is-valid", valid);
+  el.classList.toggle("is-invalid", !valid);
+  el.classList.toggle("is-clickable", valid);
+
+  const word = document.createElement(valid ? "button" : "span");
+  if (valid) {
+    word.type = "button";
+    word.className = "last-submit-word is-clickable";
   } else {
-    els.stemStatus.removeAttribute("role");
-    els.stemStatus.removeAttribute("tabindex");
-    els.stemStatus.removeAttribute("aria-label");
+    word.className = "last-submit-word";
+  }
+  word.textContent = stem;
+
+  const mark = document.createElement("span");
+  mark.className = valid ? "last-submit-mark is-valid" : "last-submit-mark is-invalid";
+  mark.textContent = valid ? " (Valid)" : " (Invalid)";
+
+  el.append(word, mark);
+  if (valid) {
+    el.setAttribute("aria-label", "Show definition for stem");
+  } else {
+    el.removeAttribute("aria-label");
   }
 }
 
@@ -515,7 +575,7 @@ function placeCaretAtEndSoon(input) {
   });
 }
 
-/** Clear the field on focus; run the same onChange path typing uses. */
+/** Check only: clear the field on focus. Hook/Anagram keep their values. */
 function bindClearValueOnFocus(input, onChange) {
   input.addEventListener("focus", () => {
     if (String(input.value || "").length > 0) {
@@ -526,21 +586,14 @@ function bindClearValueOnFocus(input, onChange) {
   });
 }
 
-function bindStemStatusDefinition() {
-  const openIfValid = () => {
-    if (!els.stemStatus.classList.contains("is-valid")) return;
-    const stem =
-      lastCheckedStem && nwlWordSet?.has(lastCheckedStem)
-        ? lastCheckedStem
-        : normalizeStem(els.stemInput.value);
+function bindLastStemDefinition() {
+  els.lastStemDisplay?.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (!target.closest(".last-submit-word.is-clickable")) return;
+    const stem = lastCheckedStem;
     if (!stem || !nwlWordSet?.has(stem)) return;
     openDefModal(stem);
-  };
-  els.stemStatus.addEventListener("click", openIfValid);
-  els.stemStatus.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    openIfValid();
   });
 }
 
@@ -554,14 +607,6 @@ function clearHookResults() {
   els.bothBody.replaceChildren();
 }
 
-function showStemStatusForSubmitted(stem) {
-  if (!stem.length) {
-    setStemStatus("pending");
-    return;
-  }
-  const valid = nwlWordSet ? nwlWordSet.has(stem) : false;
-  setStemStatus(valid ? "valid" : "invalid");
-}
 
 function showCheckStatusForSubmitted(word) {
   if (!word.length) {
@@ -632,21 +677,9 @@ function normalizeCheckField() {
   return word;
 }
 
-function updateHookCapNote(stem = normalizeStem(els.stemInput.value)) {
-  if (!els.hookCapNote) return;
-  const len = String(stem || "").length;
-  els.hookCapNote.hidden = !(len === 1 || len === 2);
-}
-
 function onStemEdit() {
   normalizeStemField();
-  // Any edit after Enter fully resets — even if the stem is typed back the same.
-  if (lastCheckedStem !== null) {
-    lastCheckedStem = null;
-    clearHookResults();
-  }
-  setStemStatus("pending");
-  updateHookCapNote();
+  hideHookCapNote();
 }
 
 function onCheckEdit() {
@@ -662,14 +695,19 @@ function submitStem() {
   if (!nwlWords || !nwlWordSet) return;
 
   const stem = normalizeStemField();
-  lastCheckedStem = stem;
-  updateHookCapNote(stem);
-  showStemStatusForSubmitted(stem);
 
   if (!stem.length) {
+    lastCheckedStem = null;
+    updateLastStemDisplay("");
+    hideHookCapNote();
     clearHookResults();
+    dismissMobileKeyboard(els.stemInput);
     return;
   }
+
+  lastCheckedStem = stem;
+  updateLastStemDisplay(stem);
+  showHookCapNoteForSubmitted(stem);
 
   const { front, back, frontBack } = findHooks(stem, nwlWords);
   els.frontCount.textContent = String(front.length);
@@ -829,12 +867,16 @@ function setTab(tab) {
       clearCheckDefinition();
     }
   } else if (tab === "hooker") {
-    updateHookCapNote();
-    if (lastCheckedStem !== null && normalizeStem(els.stemInput.value) === lastCheckedStem) {
-      showStemStatusForSubmitted(lastCheckedStem);
+    if (lastCheckedStem) {
+      updateLastStemDisplay(lastCheckedStem);
+      showHookCapNoteForSubmitted(lastCheckedStem);
     } else {
-      setStemStatus("pending");
+      updateLastStemDisplay("");
+      hideHookCapNote();
     }
+  } else if (tab === "bingor") {
+    if (lastSubmittedRack) updateLastRackDisplay(lastSubmittedRack);
+    else updateLastRackDisplay("");
   }
 }
 
@@ -845,7 +887,7 @@ async function boot() {
   bindHookToggles();
   bindAnagramToggles();
   bindDefModal();
-  bindStemStatusDefinition();
+  bindLastStemDefinition();
   setResultsIdle(els.results, true);
   setResultsIdle(els.hookResults, true);
 
@@ -867,11 +909,15 @@ async function boot() {
     onChange: onCheckEdit,
     onEnter: submitCheck,
   });
-  bindClearValueOnFocus(els.rackInput, onRackEdit);
-  bindClearValueOnFocus(els.stemInput, onStemEdit);
   bindClearValueOnFocus(els.checkInput, onCheckEdit);
 
-  setStemStatus("pending");
+  els.checkEnterBtn?.addEventListener("click", () => submitCheck());
+  els.stemEnterBtn?.addEventListener("click", () => submitStem());
+  els.rackEnterBtn?.addEventListener("click", () => submitAnagram());
+
+  hideHookCapNote();
+  updateLastStemDisplay("");
+  updateLastRackDisplay("");
   setCheckStatus("pending");
   clearCheckDefinition();
 
