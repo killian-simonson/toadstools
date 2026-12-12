@@ -336,14 +336,31 @@ function normalizeTypedField() {
 
 function setStatusEl(el, kind, pendingLabel) {
   el.classList.remove("is-pending", "is-valid", "is-invalid");
-  if (kind === "valid") {
-    el.textContent = "VALID";
-    el.classList.add("is-valid");
-  } else if (kind === "invalid") {
-    el.textContent = "INVALID";
-    el.classList.add("is-invalid");
+  el.replaceChildren();
+  if (kind === "valid" || kind === "invalid") {
+    el.classList.add(kind === "valid" ? "is-valid" : "is-invalid");
   } else {
     el.textContent = pendingLabel;
+    el.classList.add("is-pending");
+  }
+}
+
+function setCheckStatusLine(kind, word = "") {
+  const el = els.checkStatus;
+  el.classList.remove("is-pending", "is-valid", "is-invalid");
+  el.replaceChildren();
+  if (kind === "valid" || kind === "invalid") {
+    const prefix = document.createElement("span");
+    prefix.className = "check-status-prefix";
+    prefix.textContent = `${word} IS `;
+    const verdict = document.createElement("span");
+    verdict.className =
+      kind === "valid" ? "check-status-verdict is-valid" : "check-status-verdict is-invalid";
+    verdict.textContent = kind === "valid" ? "VALID" : "INVALID";
+    el.append(prefix, verdict);
+    el.classList.add(kind === "valid" ? "is-valid" : "is-invalid");
+  } else {
+    el.textContent = "ENTER TO CHECK";
     el.classList.add("is-pending");
   }
 }
@@ -401,7 +418,7 @@ function updateLastStemDisplay(stem) {
   const word = document.createElement(valid ? "button" : "span");
   if (valid) {
     word.type = "button";
-    word.className = "last-submit-word is-clickable";
+    word.className = "last-submit-word word-link";
   } else {
     word.className = "last-submit-word";
   }
@@ -430,8 +447,8 @@ function applyCheckResultStyle(valid) {
   document.body.classList.add(valid ? "check-valid" : "check-invalid");
 }
 
-function setCheckStatus(kind) {
-  setStatusEl(els.checkStatus, kind, "ENTER TO CHECK");
+function setCheckStatus(kind, word = "") {
+  setCheckStatusLine(kind, word);
   if (kind === "valid") applyCheckResultStyle(true);
   else if (kind === "invalid") applyCheckResultStyle(false);
   else clearCheckResultStyle();
@@ -590,7 +607,7 @@ function bindLastStemDefinition() {
   els.lastStemDisplay?.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    if (!target.closest(".last-submit-word.is-clickable")) return;
+    if (!target.closest(".last-submit-word.word-link")) return;
     const stem = lastCheckedStem;
     if (!stem || !nwlWordSet?.has(stem)) return;
     openDefModal(stem);
@@ -615,7 +632,7 @@ function showCheckStatusForSubmitted(word) {
     return;
   }
   const valid = nwlWordSet ? nwlWordSet.has(word) : false;
-  setCheckStatus(valid ? "valid" : "invalid");
+  setCheckStatus(valid ? "valid" : "invalid", word);
   if (valid) showCheckDefinition(word);
   else clearCheckDefinition();
 }

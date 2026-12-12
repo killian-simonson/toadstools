@@ -123,7 +123,7 @@ h1 {
 
 .input-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 10px 12px;
   width: 100%;
@@ -147,23 +147,24 @@ h1 {
   background: #fffdf8;
   color: var(--ink);
   cursor: pointer;
+  outline: none;
 }
 
 .enter-btn:hover,
-.enter-btn:focus-visible {
-  border-color: var(--focus);
-  outline: 2px solid color-mix(in srgb, var(--focus) 55%, white);
-  outline-offset: 1px;
+.enter-btn:focus-visible,
+.enter-btn:active {
+  outline: none;
+  border-color: var(--line);
+  background: color-mix(in srgb, #fffdf8 72%, var(--ink));
 }
 
 .last-submit {
-  flex: 0 1 auto;
-  min-width: 0;
-  margin: 0;
+  margin: 4px 6px 18px;
   font-family: var(--mono);
-  font-size: 0.95rem;
+  font-size: 1.2rem;
   letter-spacing: 0.06em;
   color: var(--ink);
+  line-height: 1.35;
 }
 
 .last-submit-word {
@@ -174,19 +175,21 @@ h1 {
   margin: 0;
   font: inherit;
   letter-spacing: inherit;
-  color: inherit;
+  color: var(--ink);
+  text-decoration: none;
 }
 
-button.last-submit-word.is-clickable {
+button.last-submit-word.word-link {
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  color: var(--status-valid);
+  color: var(--ink);
+  text-decoration: none;
 }
 
-button.last-submit-word.is-clickable:hover,
-button.last-submit-word.is-clickable:focus-visible {
-  color: color-mix(in srgb, var(--status-valid) 82%, var(--ink));
+button.last-submit-word.word-link:hover,
+button.last-submit-word.word-link:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+  outline: none;
 }
 
 .last-submit-mark.is-valid {
@@ -276,11 +279,16 @@ button.last-submit-word.is-clickable:focus-visible {
   color: var(--status-pending);
 }
 
-.check-status.is-valid {
+.check-status.is-valid,
+.check-status.is-invalid {
+  color: var(--ink);
+}
+
+.check-status-verdict.is-valid {
   color: var(--status-valid);
 }
 
-.check-status.is-invalid {
+.check-status-verdict.is-invalid {
   color: var(--status-invalid);
 }
 
@@ -342,11 +350,11 @@ body.check-invalid .check-input:focus {
   text-align: center;
 }
 
-/* Anchored below the core so expand grows downward without shifting the input. */
+/* Anchored below the core with room under the status line. */
 .check-def-slot {
   position: absolute;
   left: 50%;
-  top: calc(42% + 72px);
+  top: calc(42% + 118px);
   transform: translateX(-50%);
   width: min(100%, 440px);
   text-align: center;
@@ -888,10 +896,5 @@ details.group > summary::-webkit-details-marker {
   .tab {
     padding: 6px 10px 7px;
     font-size: 0.78rem;
-  }
-
-  .last-submit {
-    flex-basis: 100%;
-    order: 3;
   }
 }
