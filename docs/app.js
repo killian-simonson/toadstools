@@ -391,7 +391,7 @@ function updateLastRackDisplay(text) {
 
   const label = document.createElement("span");
   label.className = "last-submit-label";
-  label.textContent = "ANAGRAMS FOR ";
+  label.textContent = "ANAGRAMS OF ";
 
   const alphagram = document.createElement("span");
   alphagram.className = "last-submit-word";

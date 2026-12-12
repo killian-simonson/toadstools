@@ -302,41 +302,38 @@ button.last-submit-word.word-link:focus-visible {
 .check-stage {
   position: relative;
   min-height: min(62vh, 520px);
-  /* Extra side room so Enter can hang right of the centered input. */
-  padding: 24px 5.5rem 48px;
+  padding: 24px 12px 48px;
 }
 
+/* Input | Enter on row 1; status under input column only. Whole cluster stays in-flow (no mobile clip). */
 .check-core {
   position: absolute;
   left: 50%;
   top: 42%;
   transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 14px;
-  width: min(100%, 420px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  row-gap: 14px;
+  align-items: center;
+  width: min(100%, 520px);
   z-index: 1;
 }
 
-.check-input-row {
-  position: relative;
-  width: 100%;
-}
-
-.check-input-row .enter-btn {
-  position: absolute;
-  left: calc(100% + 12px);
-  top: 50%;
-  transform: translateY(-50%);
-}
-
 .check-input {
+  grid-column: 1;
+  grid-row: 1;
   max-width: none;
   width: 100%;
   text-align: center;
   letter-spacing: 0.14em;
   transition: color 160ms ease, border-color 160ms ease, outline-color 160ms ease;
+}
+
+.check-core .enter-btn {
+  grid-column: 2;
+  grid-row: 1;
 }
 
 /* VALID/INVALID: tint typed text + border/outline (no page wash). */
@@ -361,6 +358,8 @@ body.check-invalid .check-input:focus {
 }
 
 .check-status {
+  grid-column: 1;
+  grid-row: 2;
   margin: 0;
   text-align: center;
   width: 100%;
