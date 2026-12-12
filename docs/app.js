@@ -945,6 +945,8 @@ function setTab(tab) {
     if (lastSubmittedRack) updateLastRackDisplay(lastSubmittedRack);
     else updateLastRackDisplay("");
   }
+
+  window.scrollTo(0, 0);
 }
 
 async function boot() {
